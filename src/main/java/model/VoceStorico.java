@@ -7,8 +7,9 @@
  * @version 0.3
  */
 
-package group30.prenotazioneaule.model;
+package model;
 
+import model.domain.prenotazioni.Prenotazione;
 import java.time.LocalDateTime;
 
 /**

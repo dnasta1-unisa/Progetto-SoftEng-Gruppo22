@@ -3,14 +3,14 @@
  * @brief Contiene il servizio per la consultazione e la gestione
  *        delle aule e dei docenti.
  *
- * @author Group22
+ * @author Gruppo 22
  * @date 2026-12-07
  * @version 0.1
  */
 
-package group30.prenotazioneaule.model.service;
+package model.service;
 
-import group30.prenotazioneaule.model.dominio.Archivio;
+import model.dominio.Archivio;
 
 import java.time.Clock;
 import java.util.List;

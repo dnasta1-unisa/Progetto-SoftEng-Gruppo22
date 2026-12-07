@@ -7,7 +7,7 @@
  * @version 0.2
  */
 
-package group30.prenotazioneaule.model;
+package model.domain.docenti;
 
 import java.io.Serializable;
 

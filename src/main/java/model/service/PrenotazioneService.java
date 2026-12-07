@@ -2,12 +2,12 @@
  * @file PrenotazioneService.java
  * @brief Contiene il service che coordina le operazioni sulle prenotazioni.
  *
- * @author Group22
+ * @author Gruppo 22
  * @date 2026-12-07
  * @version 0.1
  */
 
-package group30.prenotazioneaule.model.service;
+package model.service;
 
 import java.time.Clock;
 import java.util.List;

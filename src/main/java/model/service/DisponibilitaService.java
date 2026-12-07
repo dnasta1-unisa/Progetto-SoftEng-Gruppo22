@@ -2,12 +2,12 @@
  * @file DisponibilitaService.java
  * @brief Contiene il service che verifica la disponibilità di aule e docenti.
  *
- * @author Group22
+ * @author Gruppo 22
  * @date 2026-12-07
  * @version 0.1
  */
 
-package group30.prenotazioneaule.model.service;
+package model.service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;

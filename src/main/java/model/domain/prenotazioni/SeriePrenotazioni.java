@@ -8,7 +8,7 @@
  * @version 0.2
  */
 
-package group30.prenotazioneaule.model;
+package model.domain.prenotazioni;
 
 import java.io.Serializable;
 import java.time.DayOfWeek;

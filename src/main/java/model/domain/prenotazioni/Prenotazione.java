@@ -7,8 +7,10 @@
  * @version 0.2
  */
 
-package group30.prenotazioneaule.model;
+package model.domain.prenotazioni;
 
+import model.domain.docenti.Docente;
+import model.domain.aule.Aula;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;

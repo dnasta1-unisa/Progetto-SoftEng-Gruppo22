@@ -7,8 +7,9 @@
  * @version 0.2
  */
 
-package group30.prenotazioneaule.model;
+package model;
 
+import model.domain.prenotazioni.Prenotazione;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -36,6 +37,9 @@ import java.time.LocalTime;
  */
 public final class DatiStorico {
 
+    
+    VA CORRETTO con i tipi DatiAulaStorico, DatiDocenteStorico, DatiAttivitaStorico, DatiSerieStorico
+    
     // Dati dell'aula
     private final int codiceAula;
     private final String nomeAula;
