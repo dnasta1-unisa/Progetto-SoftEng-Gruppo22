@@ -2,9 +2,9 @@
  * @file Prenotazione.java
  * @brief Contiene la classe che rappresenta una prenotazione.
  *
- * @author Group22
- * @date 2026-12-05
- * @version 0.1
+ * @author Gruppo 22
+ * @date 2026-12-07
+ * @version 0.2
  */
 
 package group30.prenotazioneaule.model;
@@ -16,22 +16,23 @@ import java.time.LocalTime;
 import java.util.Optional;
 
 /**
- * @brief Rappresenta una prenotazione singola o un'occorrenza ricorrente.
+ * @brief Rappresenta una prenotazione singola oppure
+ * una singola occorrenza di una serie ricorrente.
  *
  * Associa un'aula, un docente e un'attività a una data
- * e a un intervallo orario.
+ * e a un intervallo orario della stessa giornata.
  *
- * @invariant Identificativo, riferimento al docente, data,
- * orari e appartenenza alla serie non cambiano.
+ * Identificativo, riferimento al docente, data, orari
+ * e appartenenza alla serie non sono modificabili.
+ *
+ * I servizi applicativi controllano giorni e fasce prenotabili,
+ * disponibilità, sovrapposizioni e preavviso minimo.
+ *
  * @invariant Aula, docente, data e orari non sono nulli.
  * @invariant L'ora di fine è successiva all'ora di inizio.
- * @invariant I dati dell'attività rispettano NF19.
- *
- * I servizi applicativi verificano disponibilità, sovrapposizioni
- * e preavviso minimo per la registrazione.
- *
- * @note Scheletro di progettazione: costruttore e metodi sono
- * ancora da implementare. I commenti descrivono il comportamento previsto.
+ * @invariant Il tipo di attività è obbligatorio.
+ * @invariant La denominazione contiene da 1 a 50 caratteri
+ * e rispetta il formato previsto da NF19.
  */
 public class Prenotazione implements Serializable {
 
@@ -50,24 +51,28 @@ public class Prenotazione implements Serializable {
     /**
      * @brief Crea una prenotazione con i dati indicati.
      *
-     * @param[in] idPrenotazione Identificativo già assegnato dall'applicazione.
+     * @param[in] idPrenotazione Identificativo assegnato dall'archivio.
      * @param[in] aula Aula da prenotare.
      * @param[in] docente Docente responsabile dell'attività.
-     * @param[in] tipoAttivita Tipo dell'attività.
-     * @param[in] denominazioneAttivita Nome dell'attività.
+     * @param[in] tipoAttivita Tipo di attività previsto dall'applicazione.
+     * @param[in] denominazioneAttivita Denominazione dell'attività.
      * @param[in] data Giorno della prenotazione.
-     * @param[in] oraInizio Ora di inizio.
-     * @param[in] oraFine Ora di fine.
-     * @param[in] serie Serie di appartenenza; null per una prenotazione singola.
+     * @param[in] oraInizio Ora di inizio dell'attività.
+     * @param[in] oraFine Ora di fine dell'attività.
+     * @param[in] serie Serie di appartenenza;
+     * null per una prenotazione singola.
      *
      * @pre L'identificativo è univoco nell'archivio.
      * @pre Aula e docente sono presenti nell'archivio.
-     * @pre I dati rispettano i formati e i vincoli previsti.
-     * @pre Se presente, la serie è compatibile con data e orari.
-     * @pre Il servizio applicativo ha verificato i vincoli
+     * @pre Se presente, la serie è coerente con data e orari.
+     * @pre Il servizio ha verificato i vincoli applicativi
      * necessari alla registrazione.
-     * @post Se la costruzione termina correttamente, la prenotazione
-     * contiene i dati forniti e rispetta le invarianti.
+     * @post Se la costruzione riesce, la prenotazione contiene
+     * i dati ricevuti e rispetta le invarianti della classe.
+     *
+     * @throws IllegalArgumentException Se mancano dati obbligatori,
+     * i dati dell'attività non sono validi oppure l'ora di fine
+     * non è successiva all'ora di inizio.
      */
     public Prenotazione(long idPrenotazione, Aula aula, Docente docente,
                         String tipoAttivita, String denominazioneAttivita,
@@ -101,7 +106,7 @@ public class Prenotazione implements Serializable {
     }
 
     /**
-     * @brief Restituisce il tipo dell'attività.
+     * @brief Restituisce il tipo di attività.
      * @return Il tipo corrente dell'attività.
      */
     public String getTipoAttivita() {
@@ -110,7 +115,7 @@ public class Prenotazione implements Serializable {
 
     /**
      * @brief Restituisce la denominazione dell'attività.
-     * @return Il nome corrente dell'attività.
+     * @return La denominazione corrente.
      */
     public String getDenominazioneAttivita() {
         throw new UnsupportedOperationException("Da implementare");
@@ -142,31 +147,37 @@ public class Prenotazione implements Serializable {
 
     /**
      * @brief Restituisce l'eventuale serie di appartenenza.
-     * @return La serie, oppure Optional.empty() per una prenotazione singola.
+     * @return La serie, oppure Optional.empty()
+     * se la prenotazione è singola.
      */
     public Optional<SeriePrenotazioni> getSerie() {
         throw new UnsupportedOperationException("Da implementare");
     }
 
     /**
-     * @brief Aggiorna i soli dati modificabili della prenotazione.
+     * @brief Aggiorna aula, tipo e denominazione dell'attività.
      *
-     * @param aula Nuova aula.
-     * @param tipoAttivita Nuovo tipo di attività.
-     * @param denominazioneAttivita Nuovo nome dell'attività.
-     * @param istante Istante rispetto al quale verificare l'inizio.
+     * Verifica che la prenotazione non sia iniziata
+     * e controlla i nuovi dati prima di applicare le modifiche.
+     * In caso di errore mantiene i valori precedenti.
      *
-     * @pre I parametri sono validi e istante non è nullo.
-     * @pre La prenotazione non è ancora iniziata.
-     * @pre Il servizio applicativo ha verificato la disponibilità
-     * della nuova aula, se diversa da quella corrente.
-     * @post Se l'operazione termina correttamente, aula, tipo
-     * e denominazione corrispondono ai parametri ricevuti.
-     * @post Identificativo, docente, data, orari e serie restano invariati.
-     * @post Le altre prenotazioni della serie restano invariate.
+     * @param[in] aula Nuova aula.
+     * @param[in] tipoAttivita Nuovo tipo di attività.
+     * @param[in] denominazioneAttivita Nuova denominazione.
+     * @param[in] istante Istante corrente fornito dal servizio.
      *
-     * I nuovi dati vengono verificati prima dell'aggiornamento,
-     * evitando modifiche parziali in caso di errore.
+     * @pre Il servizio ha verificato che la nuova aula sia
+     * registrata e, se diversa dalla precedente, disponibile.
+     * @post In caso di successo, aula, tipo e denominazione
+     * corrispondono ai parametri ricevuti.
+     * @post Identificativo, docente, data, orari e serie
+     * rimangono invariati.
+     * @post Le altre occorrenze della serie rimangono invariate.
+     *
+     * @throws IllegalArgumentException Se i dati ricevuti
+     * non sono validi oppure istante è null.
+     * @throws IllegalStateException Se la prenotazione
+     * è già iniziata.
      */
     public void aggiorna(Aula aula, String tipoAttivita,
                          String denominazioneAttivita,
@@ -175,22 +186,22 @@ public class Prenotazione implements Serializable {
     }
 
     /**
-     * @brief Verifica se l'istante di inizio è stato raggiunto.
+     * @brief Verifica se è stato raggiunto l'inizio dell'attività.
      *
-     * @param istante Istante da confrontare con l'inizio dell'attività.
-     * @pre istante non è nullo.
+     * @param[in] istante Istante da confrontare con l'inizio.
+     * @pre istante non è null.
      * @return true se istante è uguale o successivo all'inizio;
-     * false altrimenti.
+     * false altrimenti. Rimane true anche dopo la conclusione.
      */
     public boolean iniziata(LocalDateTime istante) {
         throw new UnsupportedOperationException("Da implementare");
     }
 
     /**
-     * @brief Verifica se l'istante di fine è stato raggiunto.
+     * @brief Verifica se è stata raggiunta la fine dell'attività.
      *
-     * @param istante Istante da confrontare con la fine dell'attività.
-     * @pre istante non è nullo.
+     * @param[in] istante Istante da confrontare con la fine.
+     * @pre istante non è null.
      * @return true se istante è uguale o successivo alla fine;
      * false altrimenti.
      */
@@ -199,19 +210,15 @@ public class Prenotazione implements Serializable {
     }
 
     /**
-     * @brief Verifica la sovrapposizione temporale con un intervallo.
+     * @brief Verifica se l'attività si sta svolgendo.
      *
-     * @param inizio Inizio dell'intervallo da confrontare.
-     * @param fine Fine dell'intervallo da confrontare.
-     *
-     * @pre Gli estremi non sono nulli e fine è successivo a inizio.
-     * @return true se gli intervalli condividono una porzione di tempo;
+     * @param[in] istante Istante da verificare.
+     * @pre istante non è null.
+     * @return true se l'inizio è stato raggiunto
+     * e la fine non è ancora stata raggiunta;
      * false altrimenti.
-     *
-     * La coincidenza tra la fine di un intervallo e l'inizio
-     * dell'altro non costituisce sovrapposizione.
      */
-    public boolean sovrapposta(LocalDateTime inizio, LocalDateTime fine) {
+    public boolean inCorso(LocalDateTime istante) {
         throw new UnsupportedOperationException("Da implementare");
     }
 }

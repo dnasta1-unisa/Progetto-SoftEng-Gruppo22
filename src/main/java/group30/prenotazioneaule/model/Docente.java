@@ -2,9 +2,9 @@
  * @file Docente.java
  * @brief Contiene la classe che rappresenta un docente universitario.
  *
- * @author Group22
- * @date 2026-12-05
- * @version 0.1
+ * @author Gruppo 22
+ * @date 2026-12-07
+ * @version 0.2
  */
 
 package group30.prenotazioneaule.model;
@@ -12,25 +12,25 @@ package group30.prenotazioneaule.model;
 import java.io.Serializable;
 
 /**
- * @brief Rappresenta un docente con i suoi dati anagrafici.
+ * @brief Rappresenta un docente universitario.
  *
- * @invariant L'identificativo interno non cambia.
- * @invariant Nome e cognome rispettano il formato previsto da NF17.
- * @invariant L'e-mail è valida e appartiene al dominio unisa.it.
+ * Conserva nome, cognome ed e-mail istituzionale.
+ * L'e-mail identifica il docente e non è modificabile.
+ * Il controllo della sua unicità nell'archivio è affidato
+ * ad AnagraficaService.
  *
- * Il controllo dell'unicità dell'e-mail nell'archivio
- * è affidato ad AnagraficaService.
- *
- * @note Scheletro di progettazione: costruttore e metodi sono
- * ancora da implementare. I commenti descrivono il comportamento previsto.
+ * @invariant Nome e cognome sono obbligatori e rispettano NF17:
+ * lettere, anche accentate, spazi, apostrofi e trattini.
+ * @invariant L'e-mail è obbligatoria, valida e appartiene
+ * al dominio istituzionale unisa.it.
  */
 public class Docente implements Serializable {
 
-    //private static final long serialVersionUID = 1L;  cosa sei?????????????????
+    private static final long serialVersionUID = 1L;
 
     private String nome;
     private String cognome;
-    private String email;
+    private final String email;
 
     /**
      * @brief Crea un docente con i dati indicati.
@@ -39,17 +39,17 @@ public class Docente implements Serializable {
      * @param[in] cognome Cognome del docente.
      * @param[in] email E-mail istituzionale del docente.
      *
-     * @pre L'identificativo è univoco nell'archivio.
-     * @pre I dati rispettano il formato previsto da NF17.
-     * @pre L'e-mail non è assegnata a un altro docente dell'archivio.
-     * @post Se la costruzione termina correttamente, il docente
-     * contiene i dati forniti e rispetta le invarianti.
+     * @pre Il servizio applicativo ha verificato che l'e-mail
+     * non sia già assegnata a un altro docente nell'archivio.
+     * @post Se la costruzione riesce, il docente contiene
+     * i dati ricevuti e rispetta le invarianti della classe.
+     *
+     * @throws IllegalArgumentException Se nome, cognome
+     * o e-mail non rispettano i vincoli previsti.
      */
-    public Docente(String nome,
-                   String cognome, String email) {
+    public Docente(String nome, String cognome, String email) {
         throw new UnsupportedOperationException("Da implementare");
     }
-
 
     /**
      * @brief Restituisce il nome del docente.
@@ -69,31 +69,30 @@ public class Docente implements Serializable {
 
     /**
      * @brief Restituisce l'e-mail istituzionale del docente.
-     * @return L'e-mail corrente.
+     * @return L'e-mail assegnata alla creazione.
      */
     public String getEmail() {
         throw new UnsupportedOperationException("Da implementare");
     }
 
     /**
-     * @brief Aggiorna i dati anagrafici mantenendo invariato l'identificativo.
+     * @brief Aggiorna il nome e il cognome del docente.
+     *
+     * Verifica entrambi i nuovi dati prima di applicare le modifiche.
+     * Se i dati non sono validi, mantiene i valori precedenti.
      *
      * @param[in] nome Nuovo nome del docente.
      * @param[in] cognome Nuovo cognome del docente.
-     * @param[in] email Nuova e-mail istituzionale.
      *
-     * @pre I nuovi dati rispettano il formato previsto da NF17.
-     * @pre AnagraficaService ha verificato che la nuova e-mail
-     * non appartenga a un altro docente dell'archivio.
-     * @post Se l'operazione termina correttamente, i dati anagrafici
-     * corrispondono ai parametri ricevuti.
-     * @post L'identificativo e i collegamenti con le prenotazioni
-     * restano invariati.
+     * @post In caso di successo, nome e cognome corrispondono
+     * ai parametri ricevuti.
+     * @post L'e-mail rimane invariata e le prenotazioni
+     * continuano a riferirsi allo stesso oggetto Docente.
      *
-     * I dati vengono verificati prima dell'aggiornamento, evitando
-     * modifiche parziali in caso di errore.
+     * @throws IllegalArgumentException Se il nuovo nome
+     * o il nuovo cognome non rispettano NF17.
      */
-    public void aggiorna(String nome, String cognome, String email) {
+    public void aggiorna(String nome, String cognome) {
         throw new UnsupportedOperationException("Da implementare");
     }
 }
