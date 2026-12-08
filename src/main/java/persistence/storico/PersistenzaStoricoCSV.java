@@ -8,7 +8,6 @@
  */
 package persistence.storico;
 
-import model.VoceStorico;
 import java.nio.file.Path; // Per i file CSV
 import java.util.List;
 

@@ -6,7 +6,7 @@
  * @date 2026-12-07
  * @version 0.1
  */
-package model;
+package persistence.archiviooperativo;
 
 import model.domain.aule.Aula;
 import model.domain.docenti.Docente;

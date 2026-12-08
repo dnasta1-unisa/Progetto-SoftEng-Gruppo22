@@ -8,7 +8,6 @@
  */
 package persistence.archiviooperativo;
 
-import model.Archivio;
 import java.nio.file.Path;
 
 /**

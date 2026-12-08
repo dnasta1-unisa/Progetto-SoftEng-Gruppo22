@@ -9,7 +9,7 @@
 
 package model.service;
 
-import model.Archivio;
+import persistence.archiviooperativo.Archivio;
 import model.dto.Esito;
 import model.dto.Fascia;
 import java.time.LocalDate;

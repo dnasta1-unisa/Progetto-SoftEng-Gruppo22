@@ -8,8 +8,6 @@
  */
 package persistence.archiviooperativo;
 
-import model.Archivio;
-
 /**
  * @brief Espone le operazioni di salvataggio e recupero dello stato operativo.
  */

@@ -10,7 +10,7 @@
 
 package model.service;
 
-import model.Archivio;
+import persistence.archiviooperativo.Archivio;
 import model.dto.DatiAula;
 import model.dto.DatiDocente;
 import model.dto.Esito;

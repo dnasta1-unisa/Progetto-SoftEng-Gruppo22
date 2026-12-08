@@ -7,7 +7,7 @@
  * @version 0.2
  */
 
-package model;
+package persistence.storico;
 
 import model.domain.prenotazioni.Prenotazione;
 import java.time.DayOfWeek;

@@ -9,7 +9,7 @@
 
 package model.service;
 
-import model.Archivio;
+import persistence.archiviooperativo.Archivio;
 import model.dto.Esito;
 import persistence.archiviooperativo.PersistenzaArchivio;
 import persistence.storico.PersistenzaStoricoCSV;
