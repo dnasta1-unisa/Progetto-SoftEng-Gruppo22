@@ -8,14 +8,15 @@
  */
 package view;
 
-import controller.DocentiController;
-import java.util.List;
-import javafx.scene.Parent;
-import javafx.scene.control.TableView;
 import model.dto.DatiDocente;
 import model.dto.DatiPrenotazione;
 import model.dto.FiltroDocenti;
 import model.dto.PianoCancellazione;
+import controller.DocentiController;
+import java.util.List;
+import javafx.scene.Parent;
+import javafx.scene.control.TableView;
+
 
 /**
  * @brief Presenta le anagrafiche dei docenti e le prenotazioni associate.

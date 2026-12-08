@@ -9,6 +9,15 @@
 
 package model.service;
 
+import model.Archivio;
+import model.dto.DatiPrenotazione;
+import model.dto.Esito;
+import model.dto.FiltroPrenotazioni;
+import model.dto.ModificaPrenotazione;
+import model.dto.PianoCancellazione;
+import model.dto.Richiesta;
+import model.dto.Riepilogo;
+import model.dto.Selezione;
 import java.time.Clock;
 import java.util.List;
 

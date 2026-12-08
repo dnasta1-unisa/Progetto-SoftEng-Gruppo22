@@ -8,9 +8,9 @@
  */
 package persistence.storico;
 
+import model.VoceStorico;
 import java.nio.file.Path; // Per i file CSV
 import java.util.List;
-import model.VoceStorico;
 
 /**
  * @brief Gestisce la lettura, la verifica e il salvataggio delle voci storiche.

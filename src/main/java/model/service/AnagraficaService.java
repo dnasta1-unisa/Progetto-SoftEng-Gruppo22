@@ -10,8 +10,14 @@
 
 package model.service;
 
-import model.dominio.Archivio;
-
+import model.Archivio;
+import model.dto.DatiAula;
+import model.dto.DatiDocente;
+import model.dto.Esito;
+import model.dto.FiltroAule;
+import model.dto.FiltroDocenti;
+import model.dto.PianoCancellazione;
+import model.dto.Selezione;
 import java.time.Clock;
 import java.util.List;
 

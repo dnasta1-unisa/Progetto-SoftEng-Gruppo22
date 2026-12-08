@@ -9,6 +9,9 @@
 
 package model.service;
 
+import model.Archivio;
+import model.dto.Esito;
+import model.dto.Fascia;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;

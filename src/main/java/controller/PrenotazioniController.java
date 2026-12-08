@@ -8,7 +8,6 @@
  */
 package controller;
 
-import java.util.List;
 import model.dto.DatiPrenotazione;
 import model.dto.Esito;
 import model.dto.FiltroPrenotazioni;
@@ -18,6 +17,7 @@ import model.dto.Richiesta;
 import model.dto.Riepilogo;
 import model.dto.Selezione;
 import model.service.PrenotazioneService;
+import java.util.List;
 
 /**
  * @brief Gestisce le richieste della vista delle prenotazioni.

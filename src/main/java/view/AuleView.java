@@ -8,16 +8,16 @@
  */
 package view;
 
+import model.dto.DatiAula;
+import model.dto.Fascia;
+import model.dto.FiltroAule;
+import model.dto.PianoCancellazione;
 import controller.AuleController;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.function.BiConsumer;
 import javafx.scene.Parent;
 import javafx.scene.control.TableView;
-import model.dto.DatiAula;
-import model.dto.Fascia;
-import model.dto.FiltroAule;
-import model.dto.PianoCancellazione;
 
 /**
  * @brief Presenta la ricerca, i dettagli e le disponibilità delle aule.

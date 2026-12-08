@@ -9,6 +9,10 @@
 
 package model.service;
 
+import model.Archivio;
+import model.dto.Esito;
+import persistence.archiviooperativo.PersistenzaArchivio;
+import persistence.storico.PersistenzaStoricoCSV;
 import java.time.Clock;
 
 /**

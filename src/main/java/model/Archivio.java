@@ -8,15 +8,15 @@
  */
 package model;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 import model.domain.aule.Aula;
 import model.domain.docenti.Docente;
 import model.domain.prenotazioni.Prenotazione;
 import model.domain.prenotazioni.SeriePrenotazioni;
 import model.dto.Contatori;
 import model.dto.Variazione;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * @brief Raccoglie le entità operative e i contatori degli identificativi.

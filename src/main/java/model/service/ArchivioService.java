@@ -10,6 +10,9 @@
 
 package model.service;
 
+import model.Archivio;
+import model.dto.Esito;
+import persistence.archiviooperativo.PersistenzaArchivio;
 import java.time.Clock;
 
 /**

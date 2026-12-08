@@ -8,6 +8,10 @@
  */
 package view;
 
+import model.dto.DatiPrenotazione;
+import model.dto.FiltroPrenotazioni;
+import model.dto.PianoCancellazione;
+import model.dto.Riepilogo;
 import controller.AuleController;
 import controller.DocentiController;
 import controller.PrenotazioniController;
@@ -15,10 +19,6 @@ import java.time.LocalDate;
 import java.util.List;
 import javafx.scene.Parent;
 import javafx.scene.control.TableView;
-import model.dto.DatiPrenotazione;
-import model.dto.FiltroPrenotazioni;
-import model.dto.PianoCancellazione;
-import model.dto.Riepilogo;
 
 /**
  * @brief Presenta le prenotazioni operative e gestisce i relativi moduli e riepiloghi.
