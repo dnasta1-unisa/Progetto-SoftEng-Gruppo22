@@ -12,8 +12,6 @@ import model.domain.aule.Aula;
 import model.domain.docenti.Docente;
 import model.domain.prenotazioni.Prenotazione;
 import model.domain.prenotazioni.SeriePrenotazioni;
-import model.dto.Contatori;
-import model.dto.Variazione;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -44,6 +42,26 @@ public class Archivio {
      * @brief Inizializza un archivio operativo vuoto e i relativi contatori.
      */
     public Archivio() {
+        throw new UnsupportedOperationException("Da implementare");
+    }
+
+    /**
+     * @brief Ricostruisce un archivio operativo a partire dai dati deserializzati.
+     *
+     * Acquisisce copie delle quattro mappe, preservando i riferimenti tra
+     * le entità, ripristina i contatori e verifica l'integrità strutturale.
+     *
+     * @param[in] aule Aule indicizzate per codice.
+     * @param[in] docenti Docenti indicizzati per e-mail istituzionale.
+     * @param[in] prenotazioni Prenotazioni indicizzate per identificativo.
+     * @param[in] serie Serie ricorrenti indicizzate per identificativo.
+     * @param[in] contatori Prossimi identificativi da assegnare.
+     */
+    Archivio(Map<Integer, Aula> aule,
+             Map<String, Docente> docenti,
+             Map<Long, Prenotazione> prenotazioni,
+             Map<Integer, SeriePrenotazioni> serie,
+             Contatori contatori) {
         throw new UnsupportedOperationException("Da implementare");
     }
 
@@ -120,18 +138,6 @@ public class Archivio {
      * @return Il codice assegnato.
      */
     public int assegnaIdAula() {
-        throw new UnsupportedOperationException("Da implementare");
-    }
-
-    /**
-     * @brief Aggiorna nome e cognome del docente registrato.
-     * @param[in] email E-mail istituzionale che identifica il docente.
-     * @param[in] nome Nuovo nome del docente.
-     * @param[in] cognome Nuovo cognome del docente.
-     * @post In caso di successo, l'oggetto originale, l'e-mail e le
-     * associazioni con le prenotazioni sono preservati.
-     */
-    public void aggiornaDocente(String email, String nome, String cognome) {
         throw new UnsupportedOperationException("Da implementare");
     }
 

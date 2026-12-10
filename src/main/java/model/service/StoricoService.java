@@ -75,4 +75,21 @@ public class StoricoService {
     public Esito<Void> aggiorna() {
         throw new UnsupportedOperationException("Da implementare");
     }
+
+    /**
+     * @brief Verifica la coerenza dell'archivio recuperato con lo storico.
+     *
+     * Delega a PersistenzaStoricoCSV la verifica dell'integrità dello
+     * storico e il controllo che i contatori dello stato recuperato
+     * impediscano il riutilizzo degli identificativi già storicizzati.
+     *
+     * @param[in] stato Archivio recuperato da verificare.
+     * @return Esito della verifica di integrità e coerenza.
+     *
+     * @pre Lo stato ricevuto è valorizzato.
+     * @post L'archivio operativo in uso rimane invariato.
+     */
+    public Esito<Void> verificaArchivio(Archivio stato) {
+        throw new UnsupportedOperationException("Da implementare");
+    }
 }

@@ -32,6 +32,7 @@ public class MainView {
     private final DocentiView docentiView;
     private final PrenotazioniView prenotazioniView;
     private Timeline temporizzatore;
+    private boolean operazioneInCorso;
 
     /**
      * @brief Crea la finestra principale con le viste e il controller globale.

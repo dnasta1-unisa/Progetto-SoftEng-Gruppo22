@@ -9,7 +9,6 @@
 package persistence.storico;
 
 import java.nio.file.Path; // Per i file CSV
-import java.util.List;
 
 /**
  * @brief Gestisce la lettura, la verifica e il salvataggio delle voci storiche.
@@ -67,10 +66,33 @@ public class PersistenzaStoricoCSV {
     }
 
     /**
-     * @brief Carica le voci storiche valide dal file CSV.
-     * @return L'elenco delle voci recuperate per ricostruire lo storico in memoria.
+     * @brief Inizializza il file CSV con uno storico vuoto.
+     *
+     * @pre È stato accertato il primo avvio dell'applicazione.
+     * @post In caso di successo, il file contiene uno storico vuoto valido.
+     *
+     * Eventuali errori di scrittura vengono segnalati al chiamante.
      */
-    public List<VoceStorico> caricaVoci() {
+    public void inizializza() {
+        throw new UnsupportedOperationException("Da implementare");
+    }
+
+    /**
+     * @brief Verifica che i contatori recuperati siano coerenti con lo storico.
+     *
+     * Controlla che i prossimi valori da assegnare siano strettamente
+     * maggiori dei rispettivi massimi già presenti nello storico,
+     * quando esistono voci contenenti tali identificativi.
+     *
+     * @param[in] prossimoCodiceAula Prossimo codice di aula da assegnare.
+     * @param[in] prossimoIdPrenotazione Prossimo identificativo di prenotazione.
+     * @param[in] prossimoIdSerie Prossimo identificativo di serie.
+     *
+     * Segnala al chiamante eventuali incoerenze o errori di lettura.
+     */
+    public void verificaContatori(int prossimoCodiceAula,
+                                  long prossimoIdPrenotazione,
+                                  int prossimoIdSerie) {
         throw new UnsupportedOperationException("Da implementare");
     }
 }
