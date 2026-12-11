@@ -10,6 +10,7 @@
 package model.domain.aule;
 
 import java.io.Serializable;
+import java.util.regex.Pattern;
 
 /**
  * @brief Rappresenta un'aula universitaria.
@@ -25,6 +26,8 @@ import java.io.Serializable;
 public class Aula implements Serializable {
 
     private static final long serialVersionUID = 1L;
+    private static final Pattern TESTO_ANAGRAFICO =
+            Pattern.compile("[ '‘’-]*\\p{L}[\\p{L} '‘’-]*");
 
     private final int codice;
     private String nome;
@@ -50,7 +53,8 @@ public class Aula implements Serializable {
      */
     public Aula(int codice, String nome, String edificio,
                 int piano, int capienza) {
-        throw new UnsupportedOperationException("Da implementare");
+        this.codice = codice;
+        aggiorna(nome, edificio, piano, capienza);
     }
 
     /**
@@ -58,7 +62,7 @@ public class Aula implements Serializable {
      * @return Il codice assegnato alla creazione.
      */
     public int getCodice() {
-        throw new UnsupportedOperationException("Da implementare");
+        return codice;
     }
 
     /**
@@ -66,7 +70,7 @@ public class Aula implements Serializable {
      * @return Il nome corrente.
      */
     public String getNome() {
-        throw new UnsupportedOperationException("Da implementare");
+        return nome;
     }
 
     /**
@@ -74,7 +78,7 @@ public class Aula implements Serializable {
      * @return L'edificio corrente.
      */
     public String getEdificio() {
-        throw new UnsupportedOperationException("Da implementare");
+        return edificio;
     }
 
     /**
@@ -82,7 +86,7 @@ public class Aula implements Serializable {
      * @return Il piano corrente, compreso tra 0 e 9.
      */
     public int getPiano() {
-        throw new UnsupportedOperationException("Da implementare");
+        return piano;
     }
 
     /**
@@ -90,7 +94,7 @@ public class Aula implements Serializable {
      * @return Il numero di posti, compreso tra 1 e 9999.
      */
     public int getCapienza() {
-        throw new UnsupportedOperationException("Da implementare");
+        return capienza;
     }
 
     /**
@@ -112,8 +116,24 @@ public class Aula implements Serializable {
      * @throws IllegalArgumentException Se i nuovi dati
      * non rispettano i vincoli previsti.
      */
-    public void aggiorna(String nome, String edificio,
-                         int piano, int capienza) {
-        throw new UnsupportedOperationException("Da implementare");
+    public final void aggiorna(String nome, String edificio, int piano, int capienza) {
+        
+        if (nome == null || !TESTO_ANAGRAFICO.matcher(nome).matches()) {
+            throw new IllegalArgumentException("Nome dell'aula non valido.");
+        }
+        if (edificio == null || !TESTO_ANAGRAFICO.matcher(edificio).matches()) {
+            throw new IllegalArgumentException("Nome dell'edificio non valido.");
+        }
+        if (piano < 0 || piano > 9) {
+            throw new IllegalArgumentException("Il piano deve essere compreso tra 0 e 9.");
+        }
+        if (capienza < 1 || capienza > 9999) {
+            throw new IllegalArgumentException("La capienza deve essere compresa tra 1 e 9999.");
+        }
+        this.nome = nome;
+        this.edificio = edificio;
+        this.piano = piano;
+        this.capienza = capienza;
     }
+    
 }

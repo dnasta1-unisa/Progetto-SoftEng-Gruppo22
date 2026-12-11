@@ -16,6 +16,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 /**
  * @brief Rappresenta una prenotazione singola oppure
@@ -27,11 +28,12 @@ import java.util.Optional;
  * Identificativo, riferimento al docente, data, orari
  * e appartenenza alla serie non sono modificabili.
  *
- * I servizi applicativi controllano giorni e fasce prenotabili,
+ * I servizi applicativi controllano giorni prenotabili,
  * disponibilità, sovrapposizioni e preavviso minimo.
  *
  * @invariant Aula, docente, data e orari non sono nulli.
- * @invariant L'ora di fine è successiva all'ora di inizio.
+ * @invariant L'intervallo occupa una o più fasce consecutive di un'ora,
+ * dalle 08:30 alle 18:30, con estremi alla mezz'ora esatta.
  * @invariant Il tipo di attività è obbligatorio.
  * @invariant La denominazione contiene da 1 a 50 caratteri
  * e rispetta il formato previsto da NF19.
@@ -39,6 +41,9 @@ import java.util.Optional;
 public class Prenotazione implements Serializable {
 
     private static final long serialVersionUID = 1L;
+
+    private static final Pattern DENOMINAZIONE_VALIDA =
+            Pattern.compile("[\\p{L}\\p{Nd} '‘’-]{1,50}");
 
     private final long idPrenotazione;
     private Aula aula;
@@ -73,14 +78,44 @@ public class Prenotazione implements Serializable {
      * i dati ricevuti e rispetta le invarianti della classe.
      *
      * @throws IllegalArgumentException Se mancano dati obbligatori,
-     * i dati dell'attività non sono validi oppure l'ora di fine
-     * non è successiva all'ora di inizio.
+     * i dati dell'attività non sono validi oppure gli orari non delimitano
+     * una o più fasce prenotabili consecutive.
      */
     public Prenotazione(long idPrenotazione, Aula aula, Docente docente,
                         String tipoAttivita, String denominazioneAttivita,
                         LocalDate data, LocalTime oraInizio, LocalTime oraFine,
                         SeriePrenotazioni serie) {
-        throw new UnsupportedOperationException("Da implementare");
+        if (docente == null || data == null) {
+            throw new IllegalArgumentException("Docente e data sono obbligatori.");
+        }
+        if (!intervalloDiFasceValido(oraInizio, oraFine)) {
+            throw new IllegalArgumentException("Intervallo orario della prenotazione non valido.");
+        }
+        this.idPrenotazione = idPrenotazione;
+        this.docente = docente;
+        this.data = data;
+        this.oraInizio = oraInizio;
+        this.oraFine = oraFine;
+        this.serie = serie;
+        impostaAttivita(aula, tipoAttivita, denominazioneAttivita);
+    }
+
+    /**
+     * @brief Verifica la griglia oraria comune a prenotazioni e serie (RF5, RF6.7).
+     * @param[in] oraInizio Estremo iniziale dell'intervallo.
+     * @param[in] oraFine Estremo finale dell'intervallo.
+     * @return true se gli estremi delimitano almeno una fascia intera nella giornata;
+     * false anche quando uno dei due orari è null.
+     */
+    static boolean intervalloDiFasceValido(LocalTime oraInizio, LocalTime oraFine) {
+        return estremoDiFasciaValido(oraInizio) && estremoDiFasciaValido(oraFine)
+                && oraFine.isAfter(oraInizio);
+    }
+
+    /** @brief Verifica che l'orario cada su un confine delle fasce di RF5. */
+    private static boolean estremoDiFasciaValido(LocalTime ora) {
+        return ora != null && ora.getHour() >= 8 && ora.getHour() <= 18
+                && ora.getMinute() == 30 && ora.getSecond() == 0 && ora.getNano() == 0;
     }
 
     /**
@@ -88,7 +123,7 @@ public class Prenotazione implements Serializable {
      * @return L'identificativo assegnato alla creazione.
      */
     public long getIdPrenotazione() {
-        throw new UnsupportedOperationException("Da implementare");
+        return idPrenotazione;
     }
 
     /**
@@ -96,7 +131,7 @@ public class Prenotazione implements Serializable {
      * @return L'aula corrente della prenotazione.
      */
     public Aula getAula() {
-        throw new UnsupportedOperationException("Da implementare");
+        return aula;
     }
 
     /**
@@ -104,7 +139,7 @@ public class Prenotazione implements Serializable {
      * @return Il docente associato alla prenotazione.
      */
     public Docente getDocente() {
-        throw new UnsupportedOperationException("Da implementare");
+        return docente;
     }
 
     /**
@@ -112,7 +147,7 @@ public class Prenotazione implements Serializable {
      * @return Il tipo corrente dell'attività.
      */
     public String getTipoAttivita() {
-        throw new UnsupportedOperationException("Da implementare");
+        return tipoAttivita;
     }
 
     /**
@@ -120,7 +155,7 @@ public class Prenotazione implements Serializable {
      * @return La denominazione corrente.
      */
     public String getDenominazioneAttivita() {
-        throw new UnsupportedOperationException("Da implementare");
+        return denominazioneAttivita;
     }
 
     /**
@@ -128,7 +163,7 @@ public class Prenotazione implements Serializable {
      * @return Il giorno dell'attività.
      */
     public LocalDate getData() {
-        throw new UnsupportedOperationException("Da implementare");
+        return data;
     }
 
     /**
@@ -136,7 +171,7 @@ public class Prenotazione implements Serializable {
      * @return L'orario iniziale della prenotazione.
      */
     public LocalTime getOraInizio() {
-        throw new UnsupportedOperationException("Da implementare");
+        return oraInizio;
     }
 
     /**
@@ -144,7 +179,7 @@ public class Prenotazione implements Serializable {
      * @return L'orario finale della prenotazione.
      */
     public LocalTime getOraFine() {
-        throw new UnsupportedOperationException("Da implementare");
+        return oraFine;
     }
 
     /**
@@ -153,7 +188,7 @@ public class Prenotazione implements Serializable {
      * se la prenotazione è singola.
      */
     public Optional<SeriePrenotazioni> getSerie() {
-        throw new UnsupportedOperationException("Da implementare");
+        return Optional.ofNullable(serie);
     }
 
     /**
@@ -184,7 +219,30 @@ public class Prenotazione implements Serializable {
     public void aggiorna(Aula aula, String tipoAttivita,
                          String denominazioneAttivita,
                          LocalDateTime istante) {
-        throw new UnsupportedOperationException("Da implementare");
+        if (istante == null) {
+            throw new IllegalArgumentException("L'istante di verifica è obbligatorio.");
+        }
+        if (iniziata(istante)) {
+            throw new IllegalStateException("La prenotazione è già iniziata.");
+        }
+        impostaAttivita(aula, tipoAttivita, denominazioneAttivita);
+    }
+
+    /** @brief Valida tutti i dati modificabili prima di aggiornare l'occorrenza. */
+    private void impostaAttivita(Aula aula, String tipoAttivita, String denominazioneAttivita) {
+        if (aula == null) {
+            throw new IllegalArgumentException("L'aula è obbligatoria.");
+        }
+        if (tipoAttivita == null || tipoAttivita.trim().isEmpty()) {
+            throw new IllegalArgumentException("Il tipo di attività è obbligatorio.");
+        }
+        if (denominazioneAttivita == null || denominazioneAttivita.trim().isEmpty()
+                || !DENOMINAZIONE_VALIDA.matcher(denominazioneAttivita).matches()) {
+            throw new IllegalArgumentException("Denominazione dell'attività non valida.");
+        }
+        this.aula = aula;
+        this.tipoAttivita = tipoAttivita;
+        this.denominazioneAttivita = denominazioneAttivita;
     }
 
     /**
@@ -196,7 +254,7 @@ public class Prenotazione implements Serializable {
      * false altrimenti. Rimane true anche dopo la conclusione.
      */
     public boolean iniziata(LocalDateTime istante) {
-        throw new UnsupportedOperationException("Da implementare");
+        return !istante.isBefore(data.atTime(oraInizio));
     }
 
     /**
@@ -208,7 +266,7 @@ public class Prenotazione implements Serializable {
      * false altrimenti.
      */
     public boolean conclusa(LocalDateTime istante) {
-        throw new UnsupportedOperationException("Da implementare");
+        return !istante.isBefore(data.atTime(oraFine));
     }
 
     /**
@@ -221,6 +279,6 @@ public class Prenotazione implements Serializable {
      * false altrimenti.
      */
     public boolean inCorso(LocalDateTime istante) {
-        throw new UnsupportedOperationException("Da implementare");
+        return iniziata(istante) && !conclusa(istante);
     }
 }

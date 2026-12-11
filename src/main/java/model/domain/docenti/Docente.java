@@ -10,6 +10,7 @@
 package model.domain.docenti;
 
 import java.io.Serializable;
+import java.util.regex.Pattern;
 
 /**
  * @brief Rappresenta un docente universitario.
@@ -27,6 +28,11 @@ import java.io.Serializable;
 public class Docente implements Serializable {
 
     private static final long serialVersionUID = 1L;
+    private static final Pattern TESTO_ANAGRAFICO =
+            Pattern.compile("[ '‘’-]*\\p{L}[\\p{L} '‘’-]*");
+    private static final String ATOMO_EMAIL = "[A-Za-z0-9!#$%&'*+/=?^_~{}|`-]+";
+    private static final Pattern EMAIL_ISTITUZIONALE = Pattern.compile(
+            ATOMO_EMAIL + "(?:\\." + ATOMO_EMAIL + ")*@(?i:unisa\\.it)");
 
     private String nome;
     private String cognome;
@@ -48,7 +54,12 @@ public class Docente implements Serializable {
      * o e-mail non rispettano i vincoli previsti.
      */
     public Docente(String nome, String cognome, String email) {
-        throw new UnsupportedOperationException("Da implementare");
+        if (email == null || !EMAIL_ISTITUZIONALE.matcher(email).matches()
+                || email.indexOf('@') > 64) {
+            throw new IllegalArgumentException("E-mail istituzionale non valida.");
+        }
+        this.email = email;
+        aggiorna(nome, cognome);
     }
 
     /**
@@ -56,7 +67,7 @@ public class Docente implements Serializable {
      * @return Il nome corrente.
      */
     public String getNome() {
-        throw new UnsupportedOperationException("Da implementare");
+        return nome;
     }
 
     /**
@@ -64,7 +75,7 @@ public class Docente implements Serializable {
      * @return Il cognome corrente.
      */
     public String getCognome() {
-        throw new UnsupportedOperationException("Da implementare");
+        return cognome;
     }
 
     /**
@@ -72,7 +83,7 @@ public class Docente implements Serializable {
      * @return L'e-mail assegnata alla creazione.
      */
     public String getEmail() {
-        throw new UnsupportedOperationException("Da implementare");
+        return email;
     }
 
     /**
@@ -92,7 +103,15 @@ public class Docente implements Serializable {
      * @throws IllegalArgumentException Se il nuovo nome
      * o il nuovo cognome non rispettano NF17.
      */
-    public void aggiorna(String nome, String cognome) {
-        throw new UnsupportedOperationException("Da implementare");
+    public final void aggiorna(String nome, String cognome) {
+        if (nome == null || !TESTO_ANAGRAFICO.matcher(nome).matches()) {
+            throw new IllegalArgumentException("Nome del docente non valido.");
+        }
+        if (cognome == null || !TESTO_ANAGRAFICO.matcher(cognome).matches()) {
+            throw new IllegalArgumentException("Cognome del docente non valido.");
+        }
+        this.nome = nome;
+        this.cognome = cognome;
     }
+    
 }

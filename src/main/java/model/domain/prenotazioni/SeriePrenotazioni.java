@@ -26,15 +26,13 @@ import java.time.LocalTime;
  * alla serie. La loro generazione è affidata
  * a PrenotazioneService.
  *
- * @invariant Il codice della serie è numerico e composto da sei cifre.
+ * @invariant Il codice della serie è un intero compreso tra 1 e 999999 inclusi.
+ * La rappresentazione a sei cifre (da 000001 a 999999) compete alla GUI.
  * @invariant Giorno della settimana, date e orari non sono nulli.
  * @invariant Il giorno della settimana è compreso tra lunedì e venerdì.
  * @invariant La data iniziale non è successiva alla data finale.
  * @invariant L'intervallo occupa una o più fasce consecutive
- * di un'ora, comprese tra le 08:30 e le 18:30.
- *
- * @note Scheletro di progettazione: i commenti descrivono
- * il comportamento previsto dei metodi ancora da implementare.
+ * di un'ora, dalle 08:30 alle 18:30, con estremi alla mezz'ora esatta.
  */
 public class SeriePrenotazioni implements Serializable {
 
@@ -50,7 +48,7 @@ public class SeriePrenotazioni implements Serializable {
     /**
      * @brief Crea una serie con i parametri indicati.
      *
-     * @param[in] idSerie Codice numerico a sei cifre
+     * @param[in] idSerie Codice numerico da 1 a 999999 inclusi,
      * già assegnato dall'archivio.
      * @param[in] giornoSettimana Giorno della ricorrenza,
      * compreso tra lunedì e venerdì.
@@ -64,22 +62,41 @@ public class SeriePrenotazioni implements Serializable {
      * @post Se la costruzione riesce, la serie contiene
      * i parametri ricevuti e rispetta le invarianti della classe.
      *
-     * @throws IllegalArgumentException Se il codice non rispetta
-     * il formato previsto oppure i parametri temporali
-     * sono nulli o non validi.
+     * @throws IllegalArgumentException Se il codice è fuori dall’intervallo
+     * da 1 a 999999 oppure i parametri temporali
+     * sono nulli, il giorno o il periodo non sono validi oppure
+     * gli orari non delimitano una o più fasce prenotabili consecutive.
      */
     public SeriePrenotazioni(int idSerie, DayOfWeek giornoSettimana,
                              LocalDate dataInizio, LocalDate dataFine,
                              LocalTime oraInizio, LocalTime oraFine) {
-        throw new UnsupportedOperationException("Da implementare");
+        if (idSerie < 1 || idSerie > 999999) {
+            throw new IllegalArgumentException("Il codice della serie deve essere compreso tra 1 e 999999.");
+        }
+        if (giornoSettimana == null || giornoSettimana == DayOfWeek.SATURDAY
+                || giornoSettimana == DayOfWeek.SUNDAY) {
+            throw new IllegalArgumentException("Il giorno deve essere compreso tra lunedì e venerdì.");
+        }
+        if (dataInizio == null || dataFine == null || dataFine.isBefore(dataInizio)) {
+            throw new IllegalArgumentException("Periodo della serie non valido.");
+        }
+        if (!Prenotazione.intervalloDiFasceValido(oraInizio, oraFine)) {
+            throw new IllegalArgumentException("Intervallo orario della serie non valido.");
+        }
+        this.idSerie = idSerie;
+        this.giornoSettimana = giornoSettimana;
+        this.dataInizio = dataInizio;
+        this.dataFine = dataFine;
+        this.oraInizio = oraInizio;
+        this.oraFine = oraFine;
     }
 
     /**
      * @brief Restituisce il codice identificativo della serie.
-     * @return Il codice numerico a sei cifre.
+     * @return Il valore intero del codice, da 1 a 999999 inclusi.
      */
     public int getIdSerie() {
-        throw new UnsupportedOperationException("Da implementare");
+        return idSerie;
     }
 
     /**
@@ -87,7 +104,7 @@ public class SeriePrenotazioni implements Serializable {
      * @return Il giorno della settimana della serie.
      */
     public DayOfWeek getGiornoSettimana() {
-        throw new UnsupportedOperationException("Da implementare");
+        return giornoSettimana;
     }
 
     /**
@@ -95,7 +112,7 @@ public class SeriePrenotazioni implements Serializable {
      * @return La data iniziale, inclusa nel periodo.
      */
     public LocalDate getDataInizio() {
-        throw new UnsupportedOperationException("Da implementare");
+        return dataInizio;
     }
 
     /**
@@ -103,7 +120,7 @@ public class SeriePrenotazioni implements Serializable {
      * @return La data finale, inclusa nel periodo.
      */
     public LocalDate getDataFine() {
-        throw new UnsupportedOperationException("Da implementare");
+        return dataFine;
     }
 
     /**
@@ -111,7 +128,7 @@ public class SeriePrenotazioni implements Serializable {
      * @return L'ora di inizio delle occorrenze.
      */
     public LocalTime getOraInizio() {
-        throw new UnsupportedOperationException("Da implementare");
+        return oraInizio;
     }
 
     /**
@@ -119,6 +136,6 @@ public class SeriePrenotazioni implements Serializable {
      * @return L'ora di fine delle occorrenze.
      */
     public LocalTime getOraFine() {
-        throw new UnsupportedOperationException("Da implementare");
+        return oraFine;
     }
 }
