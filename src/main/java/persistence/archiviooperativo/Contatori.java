@@ -1,6 +1,11 @@
 /**
  * @file Contatori.java
  * @brief Rappresenta lo stato dei contatori dell'archivio operativo.
+ * 
+ * 
+ * @author Gruppo 22
+ * @date 2026-12-11
+ * @version 0.1
  */
 
 package persistence.archiviooperativo;

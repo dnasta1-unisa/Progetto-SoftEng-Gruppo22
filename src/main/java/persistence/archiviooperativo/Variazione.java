@@ -1,6 +1,10 @@
 /**
  * @file Variazione.java
  * @brief Descrive le operazioni applicabili all'archivio operativo.
+ * 
+ * @author Gruppo 22
+ * @date 2026-12-11
+ * @version 0.1
  */
 
 package persistence.archiviooperativo;
