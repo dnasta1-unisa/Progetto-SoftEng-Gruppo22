@@ -9,6 +9,8 @@
 
 package persistence.storico;
 
+import model.domain.aule.Aula;
+import model.domain.docenti.Docente;
 import model.domain.prenotazioni.Prenotazione;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -31,9 +33,6 @@ import java.util.Optional;
  * @invariant L'istante di registrazione non è null.
  * @invariant Le copie di aula, docente e attività sono valorizzate e immutabili.
  * @invariant datiSerie è valorizzato ed è vuoto per una prenotazione singola.
- *
- * @note Scheletro di progettazione: i commenti descrivono
- * il comportamento previsto dei metodi ancora da implementare.
  */
 public final class VoceStorico {
 
@@ -67,7 +66,27 @@ public final class VoceStorico {
      */
     public VoceStorico(Prenotazione prenotazione,
                        LocalDateTime istanteRegistrazione) {
-        throw new UnsupportedOperationException("Da implementare");
+        if (prenotazione == null || istanteRegistrazione == null) {
+            throw new IllegalArgumentException("Prenotazione e istante sono obbligatori.");
+        }
+        this.idPrenotazione = prenotazione.getIdPrenotazione();
+        this.istanteRegistrazione = istanteRegistrazione;
+
+        Aula aula = prenotazione.getAula();
+        this.datiAula = new DatiAulaStorico(aula.getCodice(), aula.getNome(),
+                aula.getEdificio(), aula.getPiano(), aula.getCapienza());
+
+        Docente docente = prenotazione.getDocente();
+        this.datiDocente = new DatiDocenteStorico(docente.getEmail(),
+                docente.getNome(), docente.getCognome());
+
+        this.datiAttivita = new DatiAttivitaStorico(prenotazione.getTipoAttivita(),
+                prenotazione.getDenominazioneAttivita(), prenotazione.getData(),
+                prenotazione.getOraInizio(), prenotazione.getOraFine());
+
+        this.datiSerie = prenotazione.getSerie().map(serie -> new DatiSerieStorico(
+                serie.getIdSerie(), serie.getGiornoSettimana(), serie.getDataInizio(),
+                serie.getDataFine(), serie.getOraInizio(), serie.getOraFine()));
     }
 
     /**
@@ -75,7 +94,7 @@ public final class VoceStorico {
      * @return L'identificativo della prenotazione registrata.
      */
     public long getIdPrenotazione() {
-        throw new UnsupportedOperationException("Da implementare");
+        return idPrenotazione;
     }
 
     /**
@@ -83,27 +102,27 @@ public final class VoceStorico {
      * @return La data e l'ora di creazione della voce storica.
      */
     public LocalDateTime getIstanteRegistrazione() {
-        throw new UnsupportedOperationException("Da implementare");
+        return istanteRegistrazione;
     }
 
     /** @return Copia storica dei dati dell'aula. */
     public DatiAulaStorico getDatiAula() {
-        throw new UnsupportedOperationException("Da implementare");
+        return datiAula;
     }
 
     /** @return Copia storica dei dati del docente. */
     public DatiDocenteStorico getDatiDocente() {
-        throw new UnsupportedOperationException("Da implementare");
+        return datiDocente;
     }
 
     /** @return Copia storica dei dati dell'attività. */
     public DatiAttivitaStorico getDatiAttivita() {
-        throw new UnsupportedOperationException("Da implementare");
+        return datiAttivita;
     }
 
     /** @return Copia dei parametri della serie, oppure un Optional vuoto. */
     public Optional<DatiSerieStorico> getDatiSerie() {
-        throw new UnsupportedOperationException("Da implementare");
+        return datiSerie;
     }
 
     /** @brief Conserva una copia immutabile dei dati dell'aula. */
