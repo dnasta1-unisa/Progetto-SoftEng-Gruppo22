@@ -15,6 +15,9 @@ import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -34,13 +37,19 @@ import java.util.regex.Pattern;
  * @invariant Aula, docente, data e orari non sono nulli.
  * @invariant L'intervallo occupa una o più fasce consecutive di un'ora,
  * dalle 08:30 alle 18:30, con estremi alla mezz'ora esatta.
- * @invariant Il tipo di attività è obbligatorio.
+ * @invariant Il tipo di attività appartiene all'insieme dei valori
+ * ammessi: Lezione, Seminario, Esame, Altro.
  * @invariant La denominazione contiene da 1 a 50 caratteri
  * e rispetta il formato previsto da NF19.
  */
 public class Prenotazione implements Serializable {
 
     private static final long serialVersionUID = 1L;
+
+    /** @brief Tipi di attività ammessi per una prenotazione. */
+    private static final List<String> TIPI_ATTIVITA =
+            Collections.unmodifiableList(Arrays.asList(
+                    "Lezione", "Seminario", "Esame", "Altro"));
 
     private static final Pattern DENOMINAZIONE_VALIDA =
             Pattern.compile("[\\p{L}\\p{Nd} '‘’-]{1,50}");
@@ -104,10 +113,11 @@ public class Prenotazione implements Serializable {
      * @brief Verifica la griglia oraria comune a prenotazioni e serie (RF5, RF6.7).
      * @param[in] oraInizio Estremo iniziale dell'intervallo.
      * @param[in] oraFine Estremo finale dell'intervallo.
-     * @return true se gli estremi delimitano almeno una fascia intera nella giornata;
+     * @return true se gli estremi, al minuto 30 esatto tra le 08:30 e le 18:30,
+     * delimitano una o più fasce consecutive di un’ora. Restituisce
      * false anche quando uno dei due orari è null.
      */
-    static boolean intervalloDiFasceValido(LocalTime oraInizio, LocalTime oraFine) {
+    public static boolean intervalloDiFasceValido(LocalTime oraInizio, LocalTime oraFine) {
         return estremoDiFasciaValido(oraInizio) && estremoDiFasciaValido(oraFine)
                 && oraFine.isAfter(oraInizio);
     }
@@ -233,16 +243,28 @@ public class Prenotazione implements Serializable {
         if (aula == null) {
             throw new IllegalArgumentException("L'aula è obbligatoria.");
         }
-        if (tipoAttivita == null || tipoAttivita.trim().isEmpty()) {
-            throw new IllegalArgumentException("Il tipo di attività è obbligatorio.");
+        verificaAttivita(tipoAttivita, denominazioneAttivita);
+        this.aula = aula;
+        this.tipoAttivita = tipoAttivita;
+        this.denominazioneAttivita = denominazioneAttivita;
+    }
+
+    /**
+     * @brief Verifica i dati dell'attività senza creare una prenotazione.
+     * @param[in] tipoAttivita Lezione, Seminario, Esame oppure Altro.
+     * @param[in] denominazioneAttivita Denominazione da verificare.
+     * @throws IllegalArgumentException Se il tipo non è ammesso oppure
+     * la denominazione non rispetta NF19.
+     */
+    public static void verificaAttivita(String tipoAttivita,
+                                       String denominazioneAttivita) {
+        if (!TIPI_ATTIVITA.contains(tipoAttivita)) {
+            throw new IllegalArgumentException("Tipo di attività non valido.");
         }
         if (denominazioneAttivita == null || denominazioneAttivita.trim().isEmpty()
                 || !DENOMINAZIONE_VALIDA.matcher(denominazioneAttivita).matches()) {
             throw new IllegalArgumentException("Denominazione dell'attività non valida.");
         }
-        this.aula = aula;
-        this.tipoAttivita = tipoAttivita;
-        this.denominazioneAttivita = denominazioneAttivita;
     }
 
     /**

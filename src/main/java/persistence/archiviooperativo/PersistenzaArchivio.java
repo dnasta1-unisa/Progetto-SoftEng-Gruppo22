@@ -8,6 +8,8 @@
  */
 package persistence.archiviooperativo;
 
+import java.util.Optional;
+
 /**
  * @brief Espone le operazioni di salvataggio e recupero dello stato operativo.
  */
@@ -21,6 +23,13 @@ public interface PersistenzaArchivio {
      * Gli errori di caricamento vengono segnalati al chiamante.
      */
     Archivio carica();
+
+    /**
+     * @brief Distingue l'assenza di salvataggi da un archivio salvato vuoto.
+     * @return Optional vuoto solo in assenza accertata di salvataggi.
+     * @note Gli errori di lettura devono essere segnalati al chiamante.
+     */
+    Optional<Archivio> caricaSePresente();
 
     /**
      * @brief Salva integralmente l'archivio operativo e i relativi contatori.

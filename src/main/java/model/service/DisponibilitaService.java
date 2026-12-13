@@ -10,13 +10,21 @@
 package model.service;
 
 import persistence.archiviooperativo.Archivio;
+import model.domain.prenotazioni.Prenotazione;
+import model.dto.DatiPrenotazione;
 import model.dto.Esito;
 import model.dto.Fascia;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * @brief Verifica la validità dei giorni e degli intervalli e controlla
@@ -32,6 +40,9 @@ import java.util.Set;
  */
 public class DisponibilitaService {
 
+    private static final LocalTime APERTURA = LocalTime.of(8, 30);
+    private static final LocalTime CHIUSURA = LocalTime.of(18, 30);
+
     private final Archivio archivio;
     private final Set<LocalDate> festivita;
 
@@ -42,13 +53,16 @@ public class DisponibilitaService {
      * @param[in] archivio Archivio condiviso dell'applicazione.
      * @param[in] festivita Insieme delle date festive adottate dal sistema.
      *
-     * @pre I parametri ricevuti sono valorizzati.
+     * @pre I parametri ricevuti sono valorizzati. Il calendario locale
+     * copre tutte le date sottoposte al servizio.
+     * @throws NullPointerException Se manca l'archivio o il calendario.
      * @post Se la costruzione termina correttamente, il service dispone
      * dell'archivio e delle date festive ricevuti.
      */
     public DisponibilitaService(Archivio archivio,
                                 Set<LocalDate> festivita) {
-        throw new UnsupportedOperationException("Da implementare");
+        this.archivio = Objects.requireNonNull(archivio, "archivio");
+        this.festivita = new HashSet<>(Objects.requireNonNull(festivita, "festivita"));
     }
 
     /**
@@ -63,7 +77,8 @@ public class DisponibilitaService {
      * adottati dal sistema.
      */
     public boolean giornoPrenotabile(LocalDate data) {
-        throw new UnsupportedOperationException("Da implementare");
+        return data != null && data.getDayOfWeek() != DayOfWeek.SATURDAY
+                && data.getDayOfWeek() != DayOfWeek.SUNDAY && !festivita.contains(data);
     }
 
     /**
@@ -79,14 +94,16 @@ public class DisponibilitaService {
      * @return true se il giorno è prenotabile e l'intervallo rispetta
      * i vincoli; false altrimenti.
      *
-     * @pre I parametri ricevuti sono valorizzati.
+     * @pre I parametri ricevuti sono valorizzati. Il calendario locale
+     * copre tutte le date sottoposte al servizio.
+     * @throws NullPointerException Se manca l'archivio o il calendario.
      * @post Il risultato indica se l'intervallo è valido secondo
      * i vincoli temporali del sistema.
      */
     public boolean intervalloValido(LocalDate data,
                                     LocalTime inizio,
                                     LocalTime fine) {
-        throw new UnsupportedOperationException("Da implementare");
+        return giornoPrenotabile(data) && Prenotazione.intervalloDiFasceValido(inizio, fine);
     }
 
     /**
@@ -94,14 +111,50 @@ public class DisponibilitaService {
      *
      * @param[in] codiceAula Codice identificativo dell'aula.
      * @param[in] data Data per cui verificare la disponibilità.
-     * @return Esito contenente le fasce orarie occupate e disponibili.
+     * @return In caso di successo, dieci fasce ordinate e non modificabili.
+     * In caso di aula inesistente o giornata non prenotabile, un esito
+     * di errore con il motivo e valore assente.
      *
      * @pre La data è valorizzata.
      * @post Le fasce restituite si riferiscono all'aula e alla data indicati.
      */
     public Esito<List<Fascia>> disponibilita(int codiceAula,
                                              LocalDate data) {
-        throw new UnsupportedOperationException("Da implementare");
+        if (!archivio.trovaAula(codiceAula).isPresent()) {
+            return new Esito<>(Esito.Stato.ERRORE, "Aula inesistente, cerca un nuovo codice", null);
+        }
+        if (data == null) {
+            return new Esito<>(Esito.Stato.ERRORE, "Selezionare una data.", null);
+        }
+        if (!giornoPrenotabile(data)) {
+            return new Esito<>(Esito.Stato.ERRORE, "Giornata non prenotabile.", null);
+        }
+
+        List<Prenotazione> giornaliere = new ArrayList<>();
+        for (Prenotazione p : archivio.getPrenotazioni()) {
+            if (p.getAula().getCodice() == codiceAula && data.equals(p.getData())) {
+                giornaliere.add(p);
+            }
+        }
+
+        List<Fascia> fasce = new ArrayList<>();
+        
+        for (LocalTime ora = APERTURA; ora.isBefore(CHIUSURA); ora = ora.plusHours(1)) {
+            LocalTime fine = ora.plusHours(1);
+            LocalDateTime inizioFascia = data.atTime(ora);
+            LocalDateTime fineFascia = data.atTime(fine);
+            
+            DatiPrenotazione occupante = null;
+            for (Prenotazione p : giornaliere) {
+                if (sovrapposta(p, inizioFascia, fineFascia)) {
+                    occupante = DatiPrenotazione.convertiInDati(p);
+                    break;
+                }
+            }
+            fasce.add(new Fascia(ora, fine, occupante != null, occupante));
+        }
+        return new Esito<>(Esito.Stato.SUCCESSO, "Disponibilità verificata.",
+                Collections.unmodifiableList(fasce));
     }
 
     /**
@@ -117,7 +170,9 @@ public class DisponibilitaService {
      * escludere, oppure null se non deve essere esclusa alcuna prenotazione.
      * @return true se non risultano prenotazioni sovrapposte; false altrimenti.
      *
-     * @pre L'istante di inizio precede l'istante di fine.
+     * @pre La risorsa è registrata e l'intervallo è già stato validato.
+     * @note Il metodo restituisce false anche per risorsa assente, estremi nulli,
+     * coincidenti o invertiti.
      * @post Il risultato indica se l'aula è disponibile nell'intervallo,
      * ignorando l'eventuale prenotazione esclusa.
      */
@@ -125,7 +180,9 @@ public class DisponibilitaService {
                                    LocalDateTime inizio,
                                    LocalDateTime fine,
                                    Long idDaEscludere) {
-        throw new UnsupportedOperationException("Da implementare");
+        return archivio.trovaAula(codiceAula).isPresent()
+                && senzaConflitti(inizio, fine, idDaEscludere,
+                        p -> p.getAula().getCodice() == codiceAula);
     }
 
     /**
@@ -141,7 +198,9 @@ public class DisponibilitaService {
      * escludere, oppure null se non deve essere esclusa alcuna prenotazione.
      * @return true se il docente non ha impegni incompatibili; false altrimenti.
      *
-     * @pre L'istante di inizio precede l'istante di fine.
+     * @pre La risorsa è registrata e l'intervallo è già stato validato.
+     * @note Il metodo restituisce false anche per risorsa assente, estremi nulli,
+     * coincidenti o invertiti.
      * @post Il risultato indica se il docente è disponibile nell'intervallo,
      * ignorando l'eventuale prenotazione esclusa.
      */
@@ -149,6 +208,31 @@ public class DisponibilitaService {
                                      LocalDateTime inizio,
                                      LocalDateTime fine,
                                      Long idDaEscludere) {
-        throw new UnsupportedOperationException("Da implementare");
+        return archivio.trovaDocente(email).isPresent()
+                && senzaConflitti(inizio, fine, idDaEscludere,
+                        p -> p.getDocente().getEmail().equals(email));
+    }
+
+    /** @brief Verifica gli impegni della risorsa, esclusa la prenotazione in modifica. */
+    private boolean senzaConflitti(LocalDateTime inizio, LocalDateTime fine,
+                                   Long idDaEscludere, Predicate<Prenotazione> riguardaRisorsa) {
+        if (inizio == null || fine == null || !fine.isAfter(inizio)) {
+            return false;
+        }
+        for (Prenotazione p : archivio.getPrenotazioni()) {
+            if (idDaEscludere != null && p.getIdPrenotazione() == idDaEscludere.longValue()) {
+                continue;
+            }
+            if (riguardaRisorsa.test(p) && sovrapposta(p, inizio, fine)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** @brief Confronta due intervalli con inizio incluso e fine esclusa. */
+    private static boolean sovrapposta(Prenotazione p, LocalDateTime inizio, LocalDateTime fine) {
+        return inizio.isBefore(p.getData().atTime(p.getOraFine()))
+                && p.getData().atTime(p.getOraInizio()).isBefore(fine);
     }
 }

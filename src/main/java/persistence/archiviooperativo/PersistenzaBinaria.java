@@ -31,6 +31,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 
 /**
@@ -237,10 +238,20 @@ public class PersistenzaBinaria implements PersistenzaArchivio {
      */
     @Override
     public Archivio carica() {
+        return caricaSePresente().orElseGet(Archivio::new);
+    }
+
+    /**
+     * @brief Recupera lo stato senza creare un archivio al primo avvio.
+     * @return Stato salvato, anche vuoto, oppure Optional vuoto se assente.
+     * @throws UncheckedIOException Se i dati presenti non sono recuperabili.
+     */
+    @Override
+    public Optional<Archivio> caricaSePresente() {
         try {
             recupera();
             if (Files.notExists(directory)) {
-                return new Archivio();
+                return Optional.empty();
             }
             boolean precedente = false;
             boolean attuale = false;
@@ -256,7 +267,7 @@ public class PersistenzaBinaria implements PersistenzaArchivio {
             }
             if (attuale) {
                 try {
-                    return ricostruisci(leggiRepliche(), "PrenotazioneAule/2/");
+                    return Optional.of(ricostruisci(leggiRepliche(), "PrenotazioneAule/2/"));
                 } catch (IOException errore) {
                     if (!precedente) {
                         throw errore;
@@ -264,7 +275,7 @@ public class PersistenzaBinaria implements PersistenzaArchivio {
                 }
             }
             if (precedente) {
-                return caricaPrecedente();
+                return Optional.of(caricaPrecedente());
             }
             try (java.nio.file.DirectoryStream<Path> voci = Files.newDirectoryStream(directory)) {
                 for (Path voce : voci) {
@@ -281,7 +292,7 @@ public class PersistenzaBinaria implements PersistenzaArchivio {
                     }
                 }
             }
-            return new Archivio();
+            return Optional.empty();
         } catch (IOException | ClassNotFoundException | RuntimeException causa) {
             throw new UncheckedIOException("Caricamento fallito.", new IOException(causa));
         }
