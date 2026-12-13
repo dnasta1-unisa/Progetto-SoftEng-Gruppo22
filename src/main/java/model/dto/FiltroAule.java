@@ -11,6 +11,7 @@ package model.dto;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.Objects;
 
 /**
  * @brief Raccoglie i criteri combinabili di ricerca delle aule secondo RF4.4.
@@ -117,5 +118,39 @@ public final class FiltroAule {
      */
     public LocalTime getOraFine() {
         return oraFine;
+    }
+
+    /**
+     * @brief Confronta tutti i campi di FiltroAule.
+     * @param[in] obj Oggetto da confrontare.
+     * @return true se i valori coincidono, false altrimenti.
+     */
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof FiltroAule)) {
+            return false;
+        }
+        FiltroAule altro = (FiltroAule) obj;
+        return Objects.equals(codice, altro.codice)
+                && Objects.equals(nome, altro.nome)
+                && Objects.equals(edificio, altro.edificio)
+                && Objects.equals(capienzaMin, altro.capienzaMin)
+                && Objects.equals(capienzaMax, altro.capienzaMax)
+                && Objects.equals(data, altro.data)
+                && Objects.equals(oraInizio, altro.oraInizio)
+                && Objects.equals(oraFine, altro.oraFine);
+    }
+
+    /**
+     * @brief Calcola il codice hash dei campi confrontati da equals().
+     * @return Codice hash coerente con equals().
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(codice, nome, edificio, capienzaMin, capienzaMax,
+                data, oraInizio, oraFine);
     }
 }

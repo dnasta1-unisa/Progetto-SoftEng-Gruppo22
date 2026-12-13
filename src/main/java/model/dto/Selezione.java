@@ -108,4 +108,35 @@ public final class Selezione {
     public LocalDate getDataDa() {
         return dataDa;
     }
+
+    /**
+     * @brief Confronta tutti i campi di Selezione.
+     * @param[in] obj Oggetto da confrontare.
+     * @return true se i valori coincidono, false altrimenti.
+     */
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof Selezione)) {
+            return false;
+        }
+        Selezione altro = (Selezione) obj;
+        return tipo == altro.tipo
+                && Objects.equals(codiceAula, altro.codiceAula)
+                && Objects.equals(email, altro.email)
+                && Objects.equals(idPrenotazione, altro.idPrenotazione)
+                && Objects.equals(idSerie, altro.idSerie)
+                && Objects.equals(dataDa, altro.dataDa);
+    }
+
+    /**
+     * @brief Calcola il codice hash dei campi confrontati da equals().
+     * @return Codice hash coerente con equals().
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(tipo, codiceAula, email, idPrenotazione, idSerie, dataDa);
+    }
 }

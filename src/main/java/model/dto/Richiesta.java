@@ -12,6 +12,7 @@ package model.dto;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.Objects;
 
 /**
  * @brief Raccoglie i parametri di una prenotazione singola o ricorrente.
@@ -141,5 +142,41 @@ public final class Richiesta {
      */
     public LocalDate getDataFine() {
         return dataFine;
+    }
+
+    /**
+     * @brief Confronta tutti i campi di Richiesta.
+     * @param[in] obj Oggetto da confrontare.
+     * @return true se i valori coincidono, false altrimenti.
+     */
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof Richiesta)) {
+            return false;
+        }
+        Richiesta altro = (Richiesta) obj;
+        return codiceAula == altro.codiceAula
+                && Objects.equals(email, altro.email)
+                && Objects.equals(tipoAttivita, altro.tipoAttivita)
+                && Objects.equals(denominazioneAttivita, altro.denominazioneAttivita)
+                && Objects.equals(dataInizio, altro.dataInizio)
+                && Objects.equals(oraInizio, altro.oraInizio)
+                && Objects.equals(oraFine, altro.oraFine)
+                && ricorrente == altro.ricorrente
+                && giornoSettimana == altro.giornoSettimana
+                && Objects.equals(dataFine, altro.dataFine);
+    }
+
+    /**
+     * @brief Calcola il codice hash dei campi confrontati da equals().
+     * @return Codice hash coerente con equals().
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(codiceAula, email, tipoAttivita, denominazioneAttivita,
+                dataInizio, oraInizio, oraFine, ricorrente, giornoSettimana, dataFine);
     }
 }

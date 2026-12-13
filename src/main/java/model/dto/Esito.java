@@ -72,4 +72,32 @@ public final class Esito<T> {
     public T getValore() {
         return valore;
     }
+
+    /**
+     * @brief Confronta tutti i campi di Esito.
+     * @param[in] obj Oggetto da confrontare.
+     * @return true se i valori coincidono, false altrimenti.
+     */
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof Esito<?>)) {
+            return false;
+        }
+        Esito<?> altro = (Esito<?>) obj;
+        return stato == altro.stato
+                && Objects.equals(messaggio, altro.messaggio)
+                && Objects.equals(valore, altro.valore);
+    }
+
+    /**
+     * @brief Calcola il codice hash dei campi confrontati da equals().
+     * @return Codice hash coerente con equals().
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(stato, messaggio, valore);
+    }
 }

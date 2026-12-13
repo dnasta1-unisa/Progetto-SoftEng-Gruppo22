@@ -9,6 +9,9 @@
 
 package model.dto;
 
+import model.domain.docenti.Docente;
+import java.util.Objects;
+
 /**
  * @brief Trasferisce i dati anagrafici del docente.
  *
@@ -36,6 +39,17 @@ public final class DatiDocente {
     }
 
     /**
+     * @brief Copia i dati correnti del docente.
+     * @param[in] docente Entità da copiare.
+     * @return Copia immutabile.
+     * @throws NullPointerException Se il parametro è nullo.
+     */
+    public static DatiDocente convertiInDati(Docente docente) {
+        Objects.requireNonNull(docente, "docente");
+        return new DatiDocente(docente.getEmail(), docente.getNome(), docente.getCognome());
+    }
+
+    /**
      * @brief Legge il campo email.
      * @return E-mail identificativa del docente.
      */
@@ -57,5 +71,35 @@ public final class DatiDocente {
      */
     public String getCognome() {
         return cognome;
+    }
+
+    /**
+     * @brief Confronta tutti i dati di due docenti.
+     *
+     * @param[in] obj Oggetto da confrontare.
+     * @return true se i due oggetti contengono gli stessi dati,
+     * false altrimenti.
+     */
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof DatiDocente)) {
+            return false;
+        }
+        DatiDocente altro = (DatiDocente) obj;
+        return Objects.equals(email, altro.email)
+                && Objects.equals(nome, altro.nome)
+                && Objects.equals(cognome, altro.cognome);
+    }
+
+    /**
+     * @brief Calcola il codice hash dei dati del docente.
+     * @return Codice hash coerente con equals().
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(email, nome, cognome);
     }
 }

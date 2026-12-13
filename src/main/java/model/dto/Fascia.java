@@ -82,4 +82,33 @@ public final class Fascia {
     public DatiPrenotazione getPrenotazione() {
         return prenotazione;
     }
+
+    /**
+     * @brief Confronta tutti i campi di Fascia.
+     * @param[in] obj Oggetto da confrontare.
+     * @return true se i valori coincidono, false altrimenti.
+     */
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof Fascia)) {
+            return false;
+        }
+        Fascia altro = (Fascia) obj;
+        return Objects.equals(oraInizio, altro.oraInizio)
+                && Objects.equals(oraFine, altro.oraFine)
+                && occupata == altro.occupata
+                && Objects.equals(prenotazione, altro.prenotazione);
+    }
+
+    /**
+     * @brief Calcola il codice hash dei campi confrontati da equals().
+     * @return Codice hash coerente con equals().
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(oraInizio, oraFine, occupata, prenotazione);
+    }
 }

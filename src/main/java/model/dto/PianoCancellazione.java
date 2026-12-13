@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * @brief Conserva gli elementi da rimuovere e l’istante della richiesta secondo RF9.5.
@@ -87,5 +88,35 @@ public final class PianoCancellazione {
      */
     public DatiDocente getDocente() {
         return docente;
+    }
+
+    /**
+     * @brief Confronta tutti i campi di PianoCancellazione.
+     * @param[in] obj Oggetto da confrontare.
+     * @return true se i valori coincidono, false altrimenti.
+     */
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof PianoCancellazione)) {
+            return false;
+        }
+        PianoCancellazione altro = (PianoCancellazione) obj;
+        return Objects.equals(selezione, altro.selezione)
+                && Objects.equals(istanteRichiesta, altro.istanteRichiesta)
+                && Objects.equals(prenotazioni, altro.prenotazioni)
+                && Objects.equals(aula, altro.aula)
+                && Objects.equals(docente, altro.docente);
+    }
+
+    /**
+     * @brief Calcola il codice hash dei campi confrontati da equals().
+     * @return Codice hash coerente con equals().
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(selezione, istanteRichiesta, prenotazioni, aula, docente);
     }
 }

@@ -15,6 +15,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * @brief Raccoglie l’esito della verifica delle date di una richiesta.
@@ -66,5 +67,33 @@ public final class Riepilogo {
      */
     public Map<LocalDate, String> getDateEscluse() {
         return dateEscluse;
+    }
+
+    /**
+     * @brief Confronta tutti i campi di Riepilogo.
+     * @param[in] obj Oggetto da confrontare.
+     * @return true se i valori coincidono, false altrimenti.
+     */
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof Riepilogo)) {
+            return false;
+        }
+        Riepilogo altro = (Riepilogo) obj;
+        return Objects.equals(richiesta, altro.richiesta)
+                && Objects.equals(dateAmmissibili, altro.dateAmmissibili)
+                && Objects.equals(dateEscluse, altro.dateEscluse);
+    }
+
+    /**
+     * @brief Calcola il codice hash dei campi confrontati da equals().
+     * @return Codice hash coerente con equals().
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(richiesta, dateAmmissibili, dateEscluse);
     }
 }

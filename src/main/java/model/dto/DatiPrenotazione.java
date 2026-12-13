@@ -9,8 +9,11 @@
 
 package model.dto;
 
+import model.domain.prenotazioni.Prenotazione;
+import model.domain.prenotazioni.SeriePrenotazioni;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.Objects;
 
 /**
  * @brief Rappresenta la copia di una prenotazione operativa al momento della consultazione.
@@ -56,6 +59,22 @@ public final class DatiPrenotazione {
         this.oraInizio = oraInizio;
         this.oraFine = oraFine;
         this.idSerie = idSerie;
+    }
+
+    /**
+     * @brief Copia i dati correnti della prenotazione e delle anagrafiche associate.
+     * @param[in] prenotazione Entità da copiare.
+     * @return Copia immutabile, con idSerie nullo per una prenotazione singola.
+     * @throws NullPointerException Se il parametro è nullo.
+     */
+    public static DatiPrenotazione convertiInDati(Prenotazione prenotazione) {
+        Objects.requireNonNull(prenotazione, "prenotazione");
+        return new DatiPrenotazione(prenotazione.getIdPrenotazione(),
+                DatiAula.convertiInDati(prenotazione.getAula()),
+                DatiDocente.convertiInDati(prenotazione.getDocente()),
+                prenotazione.getTipoAttivita(), prenotazione.getDenominazioneAttivita(),
+                prenotazione.getData(), prenotazione.getOraInizio(), prenotazione.getOraFine(),
+                prenotazione.getSerie().map(SeriePrenotazioni::getIdSerie).orElse(null));
     }
 
     /**
@@ -128,5 +147,43 @@ public final class DatiPrenotazione {
      */
     public Integer getIdSerie() {
         return idSerie;
+    }
+
+    /**
+     * @brief Confronta tutti i dati di due prenotazioni,
+     * comprese le copie dei dati dell'aula e del docente.
+     *
+     * @param[in] obj Oggetto da confrontare.
+     * @return true se i due oggetti contengono gli stessi dati,
+     * false altrimenti.
+     */
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof DatiPrenotazione)) {
+            return false;
+        }
+        DatiPrenotazione altra = (DatiPrenotazione) obj;
+        return idPrenotazione == altra.idPrenotazione
+                && Objects.equals(aula, altra.aula)
+                && Objects.equals(docente, altra.docente)
+                && Objects.equals(tipoAttivita, altra.tipoAttivita)
+                && Objects.equals(denominazioneAttivita, altra.denominazioneAttivita)
+                && Objects.equals(data, altra.data)
+                && Objects.equals(oraInizio, altra.oraInizio)
+                && Objects.equals(oraFine, altra.oraFine)
+                && Objects.equals(idSerie, altra.idSerie);
+    }
+
+    /**
+     * @brief Calcola il codice hash dei dati della prenotazione.
+     * @return Codice hash coerente con equals().
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(idPrenotazione, aula, docente, tipoAttivita,
+                denominazioneAttivita, data, oraInizio, oraFine, idSerie);
     }
 }

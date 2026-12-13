@@ -9,6 +9,9 @@
 
 package model.dto;
 
+import model.domain.aule.Aula;
+import java.util.Objects;
+
 /**
  * @brief Trasferisce i dati di un’aula per inserimento e consultazione.
  *
@@ -39,6 +42,18 @@ public final class DatiAula {
         this.edificio = edificio;
         this.piano = piano;
         this.capienza = capienza;
+    }
+
+    /**
+     * @brief Copia i dati correnti dell'aula.
+     * @param[in] aula Entità da copiare.
+     * @return Copia immutabile.
+     * @throws NullPointerException Se il parametro è nullo.
+     */
+    public static DatiAula convertiInDati(Aula aula) {
+        Objects.requireNonNull(aula, "aula");
+        return new DatiAula(aula.getCodice(), aula.getNome(), aula.getEdificio(),
+                aula.getPiano(), aula.getCapienza());
     }
 
     /**
@@ -79,5 +94,37 @@ public final class DatiAula {
      */
     public int getCapienza() {
         return capienza;
+    }
+
+    /**
+     * @brief Confronta tutti i dati di due aule.
+     *
+     * @param[in] obj Oggetto da confrontare.
+     * @return true se i due oggetti contengono gli stessi dati,
+     * false altrimenti.
+     */
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof DatiAula)) {
+            return false;
+        }
+        DatiAula altra = (DatiAula) obj;
+        return Objects.equals(codice, altra.codice)
+                && Objects.equals(nome, altra.nome)
+                && Objects.equals(edificio, altra.edificio)
+                && piano == altra.piano
+                && capienza == altra.capienza;
+    }
+
+    /**
+     * @brief Calcola il codice hash dei dati dell'aula.
+     * @return Codice hash coerente con equals().
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(codice, nome, edificio, piano, capienza);
     }
 }
