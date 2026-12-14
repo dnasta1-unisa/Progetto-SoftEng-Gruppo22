@@ -1,6 +1,6 @@
 Progetto finale Ingegneria del Software, AA. 26/27
 
-Gruppo 30
+Gruppo 22
 Membri del gruppo:
 - Giulia Longobardi (Capogruppo)
 - Daniel Francesco Nasta
