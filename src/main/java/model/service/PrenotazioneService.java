@@ -414,10 +414,13 @@ public class PrenotazioneService {
 
     /** @brief Restituisce il primo vincolo violato dalla data, oppure null. */
     private String motivoEsclusione(Richiesta r, LocalDate data, LocalDateTime ora) {
+        LocalDateTime inizio = data.atTime(r.getOraInizio());
+        if (!inizio.isAfter(ora)) {
+            return "Impossibile effettuare una prenotazione nel passato.";
+        }
         if (!disponibilita.intervalloValido(data, r.getOraInizio(), r.getOraFine())) {
             return "Giornata non prenotabile.";
         }
-        LocalDateTime inizio = data.atTime(r.getOraInizio());
         LocalDateTime fine = data.atTime(r.getOraFine());
         if (!preavvisoValido(ora, inizio)) {
             return "Mancano meno di 24 ore all’inizio dell’attività.";
