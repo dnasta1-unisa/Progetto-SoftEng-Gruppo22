@@ -187,6 +187,11 @@ public class AnagraficaService {
     /**
      * @brief Inserisce una nuova aula oppure aggiorna un'aula esistente.
      *
+     * Impedisce la registrazione di aule aventi lo stesso nome,
+     * edificio e piano, indipendentemente dalla capienza.
+     * In caso di modifica, l'aula interessata viene esclusa
+     * dal controllo di unicità.
+     *
      * @param[in] codice Codice dell'aula da aggiornare; se nullo,
      * l'operazione inserisce una nuova aula.
      * @param[in] dati Dati dell'aula.
@@ -196,11 +201,19 @@ public class AnagraficaService {
      * o aggiornata nell'archivio.
      * @post In caso di aggiornamento, le prenotazioni associate all'aula
      * restano preservate.
+     * @post Se viene rilevato un duplicato, l'archivio resta invariato.
      */
     public Esito<Void> salvaAula(Integer codice, DatiAula dati) {
         if (dati == null || !Objects.equals(codice, dati.getCodice())) {
             return errore("Dati non conformi");
         }
+        if (codice != null && !archivio.trovaAula(codice).isPresent()) {
+            return errore("Aula inesistente, cerca un nuovo codice");
+        }
+        if (aulaDuplicata(codice, dati)) {
+            return errore("Esiste già un'aula con lo stesso nome, edificio e piano.");
+        }
+
         try {
             if (codice == null) {
                 Aula aula = new Aula(archivio.assegnaCodiceAula(),
@@ -208,9 +221,6 @@ public class AnagraficaService {
                         dati.getPiano(), dati.getCapienza());
                 archivio.applica(new Variazione.InserisciAula(aula));
             } else {
-                if (!archivio.trovaAula(codice).isPresent()) {
-                    return errore("Aula inesistente, cerca un nuovo codice");
-                }
                 archivio.applica(new Variazione.AggiornaAula(codice, dati));
             }
             return new Esito<>(Esito.Stato.SUCCESSO, "Aula salvata.", null);
@@ -361,6 +371,33 @@ public class AnagraficaService {
         } catch (IllegalArgumentException errore) {
             return errore("Eliminazione non riuscita. Aggiornare il riepilogo.");
         }
+    }
+
+    /**
+     * @brief Verifica se esiste un'altra aula con lo stesso nome,
+     * edificio e piano.
+     *
+     * Il confronto testuale ignora maiuscole, minuscole e spazi
+     * iniziali e finali. La capienza non partecipa al confronto.
+     *
+     * @param[in] codice Codice dell'aula da escludere dal confronto,
+     * oppure null in caso di inserimento.
+     * @param[in] dati Dati dell'aula da verificare.
+     * @return true se esiste un'aula duplicata, false altrimenti.
+     */
+    private boolean aulaDuplicata(Integer codice, DatiAula dati) {
+        if (dati.getNome() == null || dati.getEdificio() == null) {
+            return false;
+        }
+        for (Aula aula : archivio.getAule()) {
+            if ((codice == null || aula.getCodice() != codice)
+                    && aula.getNome().trim().equalsIgnoreCase(dati.getNome().trim())
+                    && aula.getEdificio().trim().equalsIgnoreCase(dati.getEdificio().trim())
+                    && aula.getPiano() == dati.getPiano()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** @brief Riconosce un criterio testuale omesso. */
