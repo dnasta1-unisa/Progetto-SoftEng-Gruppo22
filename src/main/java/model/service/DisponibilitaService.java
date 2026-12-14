@@ -24,6 +24,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.IntFunction;
 import java.util.function.Predicate;
 
 /**
@@ -44,7 +45,7 @@ public class DisponibilitaService {
     private static final LocalTime CHIUSURA = LocalTime.of(18, 30);
 
     private final Archivio archivio;
-    private final Set<LocalDate> festivita;
+    private final IntFunction<Set<LocalDate>> festivita;
 
     /**
      * @brief Crea il service con l'archivio e le date festive adottate
@@ -62,7 +63,22 @@ public class DisponibilitaService {
     public DisponibilitaService(Archivio archivio,
                                 Set<LocalDate> festivita) {
         this.archivio = Objects.requireNonNull(archivio, "archivio");
-        this.festivita = new HashSet<>(Objects.requireNonNull(festivita, "festivita"));
+        Set<LocalDate> copia = new HashSet<>(Objects.requireNonNull(festivita, "festivita"));
+        this.festivita = anno -> copia;
+    }
+
+    /**
+     * @brief Inizializza il calendario locale e calcola gli altri anni su richiesta.
+     * @param[in] archivio Archivio condiviso.
+     * @param[in] anno Anno iniziale.
+     * @param[in] calendario Funzione che restituisce le festività di un anno.
+     */
+    public DisponibilitaService(Archivio archivio, int anno,
+                                IntFunction<Set<LocalDate>> calendario) {
+        this.archivio = Objects.requireNonNull(archivio, "archivio");
+        Objects.requireNonNull(calendario, "calendario");
+        Set<LocalDate> iniziali = new HashSet<>(calendario.apply(anno));
+        this.festivita = richiesto -> richiesto == anno ? iniziali : calendario.apply(richiesto);
     }
 
     /**
@@ -78,7 +94,7 @@ public class DisponibilitaService {
      */
     public boolean giornoPrenotabile(LocalDate data) {
         return data != null && data.getDayOfWeek() != DayOfWeek.SATURDAY
-                && data.getDayOfWeek() != DayOfWeek.SUNDAY && !festivita.contains(data);
+                && data.getDayOfWeek() != DayOfWeek.SUNDAY && !festivita.apply(data.getYear()).contains(data);
     }
 
     /**

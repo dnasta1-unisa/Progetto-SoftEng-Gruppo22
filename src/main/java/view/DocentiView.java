@@ -8,25 +8,23 @@
  */
 package view;
 
-import model.dto.DatiDocente;
-import model.dto.DatiPrenotazione;
-import model.dto.FiltroDocenti;
-import model.dto.PianoCancellazione;
 import controller.DocentiController;
+import model.dto.*;
 import java.util.List;
+import java.util.Objects;
 import javafx.scene.Parent;
-import javafx.scene.control.TableView;
-
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import static view.MainView.*;
 
 /**
  * @brief Presenta le anagrafiche dei docenti e le prenotazioni associate.
  *
  * @invariant Le richieste applicative della vista sono inoltrate
  * a DocentiController.
- *
- * @note Scheletro di progettazione. I commenti descrivono il comportamento previsto.
  */
 public class DocentiView {
+    private Label dettaglio;
 
     private final DocentiController controller;
     private Parent root;
@@ -41,14 +39,51 @@ public class DocentiView {
      * @pre Il controller è valorizzato.
      */
     public DocentiView(DocentiController controller) {
-        throw new UnsupportedOperationException("Da implementare");
+        this.controller = Objects.requireNonNull(controller);
+        filtro = new FiltroDocenti(null, null, null);
     }
 
     /**
      * @brief Inizializza il contenitore grafico e i controlli della vista.
      */
     public void inizializza() {
-        throw new UnsupportedOperationException("Da implementare");
+        if (root != null) {
+            return;
+        }
+        TextField nome = new TextField();
+        TextField cognome = new TextField();
+        TextField email = new TextField();
+        GridPane filtri = modulo(new String[]{"Nome", "E-mail"}, nome, email);
+        filtri.add(new Label("Cognome"), 2, 0);
+        filtri.add(cognome, 3, 0);
+        Button cerca = pulsante("Cerca", () -> cerca(new FiltroDocenti(
+                nome.getText().trim(), cognome.getText().trim(), email.getText().trim())));
+        Button azzera = pulsante("Azzera filtri", () -> {
+            nome.clear();
+            cognome.clear();
+            email.clear();
+            cerca.fire();
+        });
+        tabellaDocenti = new TableView<>();
+        colonna(tabellaDocenti, "Cognome", DatiDocente::getCognome);
+        colonna(tabellaDocenti, "Nome", DatiDocente::getNome);
+        colonna(tabellaDocenti, "E-mail istituzionale", DatiDocente::getEmail);
+        tabellaDocenti.setPrefHeight(180);
+        tabellaDocenti.setMinHeight(120);
+        VBox.setVgrow(tabellaDocenti, Priority.ALWAYS);
+        dettaglio = new Label("Selezionare un docente");
+        tabellaPrenotazioni = tabella(false);
+        tabellaPrenotazioni.setPlaceholder(new Label("Selezionare un docente."));
+        tabellaDocenti.getSelectionModel().selectedItemProperty().addListener(
+                (o, prima, dopo) -> mostraDettagli(dopo));
+        Button modifica = pulsante("Modifica selezionato", () -> modifica(docenteSelezionato));
+        Button elimina = pulsante("Elimina selezionato", this::elimina);
+        modifica.disableProperty().bind(tabellaDocenti.getSelectionModel().selectedItemProperty().isNull());
+        elimina.disableProperty().bind(modifica.disableProperty());
+        root = pagina("Gestione dei docenti", filtri, new HBox(8, cerca, azzera),
+                new Separator(), new Label("Elenco dei docenti"), tabellaDocenti,
+                new FlowPane(8, 8, pulsante("Nuovo docente", () -> modifica(null)), modifica, elimina),
+                dettaglio, tabellaPrenotazioni);
     }
 
     /**
@@ -56,14 +91,14 @@ public class DocentiView {
      * @return Il contenitore grafico inizializzato.
      */
     public Parent getRoot() {
-        throw new UnsupportedOperationException("Da implementare");
+        return root;
     }
 
     /**
      * @brief Aggiorna l'elenco dei docenti secondo i filtri correnti.
      */
     public void aggiornaElenco() {
-        throw new UnsupportedOperationException("Da implementare");
+        cerca(filtro);
     }
 
     /**
@@ -71,7 +106,13 @@ public class DocentiView {
      * @param[in] docenti Dati dei docenti da visualizzare.
      */
     public void mostraDocenti(List<DatiDocente> docenti) {
-        throw new UnsupportedOperationException("Da implementare");
+        DatiDocente precedente = docenteSelezionato;
+        tabellaDocenti.getItems().setAll(docenti);
+        tabellaDocenti.getSelectionModel().clearSelection();
+        if (precedente != null) {
+            docenti.stream().filter(d -> d.getEmail().equals(precedente.getEmail()))
+                    .findFirst().ifPresent(d -> tabellaDocenti.getSelectionModel().select(d));
+        }
     }
 
     /**
@@ -79,7 +120,20 @@ public class DocentiView {
      * @param[in] docente Dati del docente da visualizzare.
      */
     public void mostraDettagli(DatiDocente docente) {
-        throw new UnsupportedOperationException("Da implementare");
+        docenteSelezionato = docente;
+        tabellaPrenotazioni.getItems().clear();
+        if (docente == null) {
+            dettaglio.setText("Selezionare un docente");
+            tabellaPrenotazioni.setPlaceholder(new Label("Selezionare un docente."));
+            return;
+        }
+        dettaglio.setText("Prenotazioni non concluse di " + nominativo(docente));
+        Esito<List<DatiPrenotazione>> esito = controller.prenotazioniDocente(docente.getEmail());
+        if (riuscito(esito)) {
+            mostraPrenotazioni(esito.getValore());
+        } else {
+            tabellaPrenotazioni.setPlaceholder(new Label(esito.getMessaggio()));
+        }
     }
 
     /**
@@ -87,7 +141,8 @@ public class DocentiView {
      * @param[in] prenotazioni Prenotazioni associate al docente selezionato.
      */
     public void mostraPrenotazioni(List<DatiPrenotazione> prenotazioni) {
-        throw new UnsupportedOperationException("Da implementare");
+        tabellaPrenotazioni.setPlaceholder(new Label("Nessuna prenotazione attiva per questo docente."));
+        tabellaPrenotazioni.getItems().setAll(prenotazioni);
     }
 
     /**
@@ -95,7 +150,12 @@ public class DocentiView {
      * @param[in] piano Piano con il docente e le prenotazioni interessate.
      */
     public void mostraRiepilogo(PianoCancellazione piano) {
-        throw new UnsupportedOperationException("Da implementare");
+        DatiDocente docente = piano.getDocente();
+        if (confermaPiano("Eliminare " + nominativo(docente) + " (" + docente.getEmail() + ")?", piano)) {
+            Esito<Void> esito = controller.confermaEliminazione(piano);
+            mostraMessaggio(esito.getMessaggio());
+            aggiornaElenco();
+        }
     }
 
     /**
@@ -103,6 +163,49 @@ public class DocentiView {
      * @param[in] messaggio Testo da visualizzare.
      */
     public void mostraMessaggio(String messaggio) {
-        throw new UnsupportedOperationException("Da implementare");
+        avviso(messaggio);
+    }
+
+    /** @brief Applica i criteri solo dopo la verifica del controller. */
+    private void cerca(FiltroDocenti nuovo) {
+        Esito<List<DatiDocente>> esito = controller.cercaDocenti(nuovo);
+        if (!riuscito(esito)) {
+            mostraMessaggio(esito.getMessaggio());
+            return;
+        }
+        filtro = nuovo;
+        tabellaDocenti.setPlaceholder(new Label(esito.getMessaggio()));
+        mostraDocenti(esito.getValore());
+    }
+
+    /** @brief Registra o modifica il docente, mantenendo invariata l'e-mail esistente. */
+    private void modifica(DatiDocente docente) {
+        String attuale = docente == null ? null : docente.getEmail();
+        TextField nome = new TextField(docente == null ? "" : docente.getNome());
+        TextField cognome = new TextField(docente == null ? "" : docente.getCognome());
+        TextField email = new TextField(attuale == null ? "" : attuale);
+        email.setPrefColumnCount(26);
+        email.setEditable(docente == null);
+        GridPane campi = modulo(new String[]{"Nome", "Cognome", "E-mail istituzionale"},
+                nome, cognome, email);
+        if (dialogo(docente == null ? "Nuovo docente" : "Modifica docente", campi, "Salva", () -> {
+            DatiDocente dati = new DatiDocente(email.getText().trim(),
+                    nome.getText().trim(), cognome.getText().trim());
+            Esito<Void> esito = controller.salvaDocente(attuale, dati);
+            mostraMessaggio(esito.getMessaggio());
+            return riuscito(esito);
+        })) {
+            aggiornaElenco();
+        }
+    }
+
+    /** @brief Prepara il riepilogo prima della conferma. */
+    private void elimina() {
+        Esito<PianoCancellazione> esito = controller.preparaEliminazione(docenteSelezionato.getEmail());
+        if (riuscito(esito)) {
+            mostraRiepilogo(esito.getValore());
+        } else {
+            mostraMessaggio(esito.getMessaggio());
+        }
     }
 }
