@@ -11,14 +11,13 @@ package controller;
 import model.dto.Esito;
 import model.service.ArchivioService;
 import model.service.StoricoService;
+import java.util.Objects;
 
 /**
  * @brief Inoltra le richieste di avvio, persistenza, aggiornamento e chiusura.
  *
  * @invariant Dopo la costruzione, entrambi i riferimenti ai servizi sono
  * valorizzati e restano gli stessi per tutta la vita del controller.
- *
- * @note Scheletro di progettazione. I commenti descrivono il comportamento previsto.
  */
 public class ArchivioController {
 
@@ -34,7 +33,8 @@ public class ArchivioController {
      */
     public ArchivioController(ArchivioService archivioService,
                               StoricoService storicoService) {
-        throw new UnsupportedOperationException("Da implementare");
+        this.archivioService = Objects.requireNonNull(archivioService, "archivioService");
+        this.storicoService = Objects.requireNonNull(storicoService, "storicoService");
     }
 
     /**
@@ -42,7 +42,7 @@ public class ArchivioController {
      * @return Esito dell'avvio.
      */
     public Esito<Void> avvia() {
-        throw new UnsupportedOperationException("Da implementare");
+        return archivioService.avvia();
     }
 
     /**
@@ -50,7 +50,7 @@ public class ArchivioController {
      * @return Esito del salvataggio.
      */
     public Esito<Void> salva() {
-        throw new UnsupportedOperationException("Da implementare");
+        return archivioService.salva();
     }
 
     /**
@@ -58,7 +58,7 @@ public class ArchivioController {
      * @return Esito del caricamento.
      */
     public Esito<Void> carica() {
-        throw new UnsupportedOperationException("Da implementare");
+        return archivioService.carica();
     }
 
     /**
@@ -66,15 +66,15 @@ public class ArchivioController {
      * @return Esito dell'aggiornamento delle prenotazioni e dello storico.
      */
     public Esito<Void> aggiornaCicloVita() {
-        throw new UnsupportedOperationException("Da implementare");
+        return storicoService.aggiorna();
     }
 
     /**
      * @brief Richiede al servizio di verificare le condizioni di chiusura.
-     * @return Esito positivo se la chiusura è autorizzata dopo
-     * l'aggiornamento e il salvataggio dei dati.
+     * @return Esito positivo se la chiusura è autorizzata. Se l'avvio è
+     * fallito, si verifica solo il vincolo temporale senza salvare.
      */
     public Esito<Void> richiediChiusura() {
-        throw new UnsupportedOperationException("Da implementare");
+        return archivioService.richiediChiusura();
     }
 }

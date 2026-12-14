@@ -13,10 +13,12 @@ import model.dto.Esito;
 import model.dto.Fascia;
 import model.dto.FiltroAule;
 import model.dto.PianoCancellazione;
+import model.dto.Selezione;
 import model.service.AnagraficaService;
 import model.service.DisponibilitaService;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * @brief Gestisce le richieste della vista delle aule.
@@ -29,8 +31,6 @@ import java.util.List;
  * valorizzati e restano gli stessi per tutta la vita del controller.
  * @invariant Il controller accede ai dati delle aule e delle prenotazioni
  * attraverso i servizi applicativi.
- *
- * @note Scheletro di progettazione. I commenti descrivono il comportamento previsto.
  */
 public class AuleController {
 
@@ -46,7 +46,8 @@ public class AuleController {
      */
     public AuleController(AnagraficaService anagrafica,
                           DisponibilitaService disponibilita) {
-        throw new UnsupportedOperationException("Da implementare");
+        this.anagrafica = Objects.requireNonNull(anagrafica, "anagrafica");
+        this.disponibilita = Objects.requireNonNull(disponibilita, "disponibilita");
     }
 
     /**
@@ -55,7 +56,10 @@ public class AuleController {
      * @return Esito della ricerca con l'elenco delle aule trovate.
      */
     public Esito<List<DatiAula>> cercaAule(FiltroAule filtro) {
-        throw new UnsupportedOperationException("Da implementare");
+        if (filtro == null) {
+            return new Esito<>(Esito.Stato.ERRORE, "Filtro aule mancante.", null);
+        }
+        return anagrafica.cercaAule(filtro);
     }
 
     /**
@@ -65,7 +69,10 @@ public class AuleController {
      * @return Esito dell'operazione.
      */
     public Esito<Void> salvaAula(Integer codice, DatiAula dati) {
-        throw new UnsupportedOperationException("Da implementare");
+        if (dati == null) {
+            return new Esito<>(Esito.Stato.ERRORE, "Dati non conformi", null);
+        }
+        return anagrafica.salvaAula(codice, dati);
     }
 
     /**
@@ -75,7 +82,9 @@ public class AuleController {
      * @post La preparazione del piano lascia invariato l'archivio operativo.
      */
     public Esito<PianoCancellazione> preparaEliminazione(int codiceAula) {
-        throw new UnsupportedOperationException("Da implementare");
+        Selezione selezione = new Selezione(Selezione.TipoSelezione.AULA,
+                codiceAula, null, null, null, null);
+        return anagrafica.preparaEliminazione(selezione);
     }
 
     /**
@@ -84,7 +93,11 @@ public class AuleController {
      * @return Esito dell'operazione.
      */
     public Esito<Void> confermaEliminazione(PianoCancellazione piano) {
-        throw new UnsupportedOperationException("Da implementare");
+        if (piano == null || piano.getSelezione() == null
+                || piano.getSelezione().getTipo() != Selezione.TipoSelezione.AULA) {
+            return new Esito<>(Esito.Stato.ERRORE, "Piano di eliminazione aula non valido.", null);
+        }
+        return anagrafica.elimina(piano);
     }
 
     /**
@@ -94,6 +107,6 @@ public class AuleController {
      * @return Esito con le fasce orarie disponibili e occupate da mostrare.
      */
     public Esito<List<Fascia>> mostraDisponibilita(int codiceAula, LocalDate data) {
-        throw new UnsupportedOperationException("Da implementare");
+        return disponibilita.disponibilita(codiceAula, data);
     }
 }

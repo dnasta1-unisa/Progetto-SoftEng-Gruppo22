@@ -18,6 +18,7 @@ import model.dto.Riepilogo;
 import model.dto.Selezione;
 import model.service.PrenotazioneService;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * @brief Gestisce le richieste della vista delle prenotazioni.
@@ -29,8 +30,6 @@ import java.util.List;
  * è valorizzato e resta lo stesso per tutta la vita del controller.
  * @invariant Il controller accede ai dati delle prenotazioni attraverso
  * PrenotazioneService.
- *
- * @note Scheletro di progettazione. I commenti descrivono il comportamento previsto.
  */
 public class PrenotazioniController {
 
@@ -43,7 +42,7 @@ public class PrenotazioniController {
      * @post Il controller conserva il riferimento al servizio ricevuto.
      */
     public PrenotazioniController(PrenotazioneService prenotazioni) {
-        throw new UnsupportedOperationException("Da implementare");
+        this.prenotazioni = Objects.requireNonNull(prenotazioni, "prenotazioni");
     }
 
     /**
@@ -52,7 +51,10 @@ public class PrenotazioniController {
      * @return Esito con l'elenco delle prenotazioni non concluse trovate.
      */
     public Esito<List<DatiPrenotazione>> cercaPrenotazioni(FiltroPrenotazioni filtro) {
-        throw new UnsupportedOperationException("Da implementare");
+        if (filtro == null) {
+            return new Esito<>(Esito.Stato.ERRORE, "Filtro prenotazioni mancante.", null);
+        }
+        return prenotazioni.cerca(filtro);
     }
 
     /**
@@ -62,7 +64,10 @@ public class PrenotazioniController {
      * @post La verifica lascia invariato l'archivio operativo.
      */
     public Esito<Riepilogo> verificaRichiesta(Richiesta richiesta) {
-        throw new UnsupportedOperationException("Da implementare");
+        if (richiesta == null) {
+            return new Esito<>(Esito.Stato.ERRORE, "Dati non conformi", null);
+        }
+        return prenotazioni.verifica(richiesta);
     }
 
     /**
@@ -73,7 +78,7 @@ public class PrenotazioniController {
      * @post Se è richiesta una nuova conferma, l'archivio operativo resta invariato.
      */
     public Esito<Riepilogo> confermaPrenotazione(Riepilogo riepilogo) {
-        throw new UnsupportedOperationException("Da implementare");
+        return prenotazioni.conferma(riepilogo);
     }
 
     /**
@@ -84,7 +89,7 @@ public class PrenotazioniController {
      */
     public Esito<Void> modificaPrenotazione(long idPrenotazione,
                                             ModificaPrenotazione dati) {
-        throw new UnsupportedOperationException("Da implementare");
+        return prenotazioni.modifica(idPrenotazione, dati);
     }
 
     /**
@@ -94,7 +99,7 @@ public class PrenotazioniController {
      * @post La preparazione del piano lascia invariato l'archivio operativo.
      */
     public Esito<PianoCancellazione> preparaCancellazione(Selezione selezione) {
-        throw new UnsupportedOperationException("Da implementare");
+        return prenotazioni.preparaCancellazione(selezione);
     }
 
     /**
@@ -103,6 +108,6 @@ public class PrenotazioniController {
      * @return Esito dell'operazione.
      */
     public Esito<Void> confermaCancellazione(PianoCancellazione piano) {
-        throw new UnsupportedOperationException("Da implementare");
+        return prenotazioni.cancella(piano);
     }
 }
