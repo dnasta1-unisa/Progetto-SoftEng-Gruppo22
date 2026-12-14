@@ -19,7 +19,8 @@ import java.util.regex.Pattern;
  * Il codice viene assegnato dall'archivio e non è modificabile.
  *
  * @invariant Nome ed edificio sono obbligatori e rispettano NF18:
- * lettere, anche accentate, spazi, apostrofi e trattini.
+ * lettere, anche accentate, cifre, spazi, apostrofi e trattini.
+ * Entrambi devono contenere almeno una lettera o una cifra.
  * @invariant Il piano è compreso tra 0 e 9.
  * @invariant La capienza è compresa tra 1 e 9999.
  */
@@ -27,7 +28,7 @@ public class Aula implements Serializable {
 
     private static final long serialVersionUID = 1L;
     private static final Pattern TESTO_ANAGRAFICO =
-            Pattern.compile("[ '‘’-]*\\p{L}[\\p{L} '‘’-]*");
+            Pattern.compile("[ '‘’-]*[\\p{L}\\p{Nd}][\\p{L}\\p{Nd} '‘’-]*");
 
     private final int codice;
     private String nome;
